@@ -16,6 +16,9 @@ export type StudyCardData = {
    correctChoice: number | null;
    imageUrl: string | null;
    audioUrl: string | null;
+   /** Pronunciation language for each side; null uses the reader's default. */
+   frontLanguage: string | null;
+   backLanguage: string | null;
 };
 
 /** How many cards are paired at once in the matching.pairs layout. */

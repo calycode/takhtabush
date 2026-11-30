@@ -46,13 +46,16 @@ import {
 import { Skeleton } from '@caly/ui/components/skeleton';
 import { Alert, AlertDescription } from '@caly/ui/components/alert';
 import {
+   clozePromptSpeechText,
    markdownToText,
    MAX_CARDS_PER_DECK,
+   speechText,
    type Card as CardType,
    type Deck,
    type DeckStats,
 } from '@caly/shared';
 import { Markdown } from '@caly/ui/markdown';
+import { SpeakButton } from '@caly/ui/speech';
 import { ApiError } from '../../lib/api/client';
 import {
    createCard,
@@ -85,6 +88,22 @@ function answerPreview(card: CardType): string {
 function AnswerContent({ card }: { card: CardType }) {
    if (card.back) return <Markdown source={card.back} />;
    return <>{answerPreview(card)}</>;
+}
+
+/** What the prompt side should sound like, regardless of its card type. */
+function frontSpeech(card: CardType): string {
+   if (card.type === 'cloze') return clozePromptSpeechText(card.clozeText ?? card.front);
+   return speechText(card.front);
+}
+
+/** What the answer side should sound like, regardless of its visual form. */
+function answerSpeech(card: CardType): string {
+   if (card.back) return speechText(card.back);
+   if (card.clozeText) return speechText(card.clozeText.replace(/\{\{(.+?)\}\}/g, '$1'));
+   if (card.choices && card.correctChoice !== null) {
+      return speechText(card.choices[card.correctChoice] ?? '');
+   }
+   return '';
 }
 
 export function DeckDetail({ id }: { id?: string }) {
@@ -488,7 +507,17 @@ export function DeckDetail({ id }: { id?: string }) {
                                     setSelectedCard(card);
                                  }}
                               >
-                                 <TableCell className='font-medium'>{card.front}</TableCell>
+                                 <TableCell className='font-medium'>
+                                    <span className='inline-flex items-center gap-1'>
+                                       {card.front}
+                                       <SpeakButton
+                                          id={`${card.id}-front`}
+                                          text={frontSpeech(card)}
+                                          language={card.frontLanguage}
+                                          label='Read the front aloud'
+                                       />
+                                    </span>
+                                 </TableCell>
                                  <TableCell className='text-muted-foreground'>
                                     <AnswerContent card={card} />
                                  </TableCell>
@@ -571,12 +600,32 @@ export function DeckDetail({ id }: { id?: string }) {
          >
             <DialogContent>
                <DialogHeader>
-                  <DialogTitle>{selectedCard?.front}</DialogTitle>
+                  <DialogTitle className='flex items-center gap-2'>
+                     {selectedCard?.front}
+                     {selectedCard && (
+                        <SpeakButton
+                           id={`${selectedCard.id}-front`}
+                           text={frontSpeech(selectedCard)}
+                           language={selectedCard.frontLanguage}
+                           label='Read the front aloud'
+                        />
+                     )}
+                  </DialogTitle>
                   <DialogDescription>Card details</DialogDescription>
                </DialogHeader>
                <div className='flex flex-col gap-2 py-2 text-sm'>
                   <div className='flex flex-col gap-1'>
-                     <span className='text-muted-foreground'>Answer</span>
+                     <span className='flex items-center gap-1 text-muted-foreground'>
+                        Answer
+                        {selectedCard && (
+                           <SpeakButton
+                              id={`${selectedCard.id}-answer`}
+                              text={answerSpeech(selectedCard)}
+                              language={selectedCard.backLanguage}
+                              label='Read the answer aloud'
+                           />
+                        )}
+                     </span>
                      {selectedCard ? <AnswerContent card={selectedCard} /> : <span>—</span>}
                   </div>
                   <div className='flex items-center gap-2'>

@@ -163,6 +163,8 @@ function cardFields(input: CreateCardInput) {
       input.correctChoice ?? null,
       input.imageMediaId ?? null,
       input.audioMediaId ?? null,
+      input.frontLanguage ?? null,
+      input.backLanguage ?? null,
       JSON.stringify(input.tags ?? []),
       input.status ?? 'active',
       input.source ?? 'manual',
@@ -171,8 +173,9 @@ function cardFields(input: CreateCardInput) {
 
 const INSERT_CARD_SQL = `INSERT INTO cards
    (id, deck_id, owner_id, type, front, back, cloze_text, choices_json, correct_choice,
-    image_media_id, audio_media_id, tags_json, status, source, created_at, updated_at, deleted_at)
- VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)`;
+    image_media_id, audio_media_id, front_language, back_language, tags_json, status, source,
+    created_at, updated_at, deleted_at)
+ VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)`;
 
 function insertCardStatement(
    env: AppEnv,
@@ -312,6 +315,8 @@ const CARD_UPDATE_COLUMNS: Array<[keyof UpdateCardInput, string]> = [
    ['clozeText', 'cloze_text'],
    ['imageMediaId', 'image_media_id'],
    ['audioMediaId', 'audio_media_id'],
+   ['frontLanguage', 'front_language'],
+   ['backLanguage', 'back_language'],
    ['status', 'status'],
 ];
 

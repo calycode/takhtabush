@@ -36,6 +36,16 @@ describe('import parsing', () => {
       expect(() => parseImportContent('json', 'not json', false)).toThrow();
    });
 
+   it('restores pronunciation languages and drops invalid tags', () => {
+      const result = parseImportContent(
+         'json',
+         '[{"front":"hola","frontLanguage":"es-ES","backLanguage":"en-US"},{"front":"x","frontLanguage":"Spanish"}]',
+         false,
+      );
+      expect(result.rows[0]).toMatchObject({ frontLanguage: 'es-ES', backLanguage: 'en-US' });
+      expect(result.rows[1]?.frontLanguage).toBeUndefined();
+   });
+
    it('keeps semicolons inside a tag when the separator is a comma', () => {
       const result = parseImportContent('csv', 'a,b,x;y;z', false, { tagSeparator: ',' });
       expect(result.rows[0].tags).toEqual(['x;y;z']);

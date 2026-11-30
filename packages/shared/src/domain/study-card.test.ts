@@ -13,6 +13,8 @@ function card(overrides: Partial<StudyCardData> = {}): StudyCardData {
       correctChoice: null,
       imageUrl: null,
       audioUrl: null,
+      frontLanguage: null,
+      backLanguage: null,
       ...overrides,
    };
 }

@@ -1,6 +1,13 @@
 import type { ImportFormat } from './cards';
+import { languageTagSchema } from '../domain/languages';
 
-export type ImportRow = { front: string; back?: string; tags?: string[] };
+export type ImportRow = {
+   front: string;
+   back?: string;
+   tags?: string[];
+   frontLanguage?: string;
+   backLanguage?: string;
+};
 
 export type ParsedImport = {
    rows: ImportRow[];
@@ -114,6 +121,13 @@ function parseDelimited(
    return { rows, errors };
 }
 
+/** Keep a stored tag only when it is a tag the API would accept. */
+function parseLanguage(value: unknown): string | undefined {
+   if (typeof value !== 'string') return undefined;
+   const parsed = languageTagSchema.safeParse(value);
+   return parsed.success ? parsed.data : undefined;
+}
+
 function parseJson(content: string): ParsedImport {
    let data: unknown;
    try {
@@ -137,6 +151,8 @@ function parseJson(content: string): ParsedImport {
          front,
          back: typeof record.back === 'string' ? record.back : undefined,
          tags: Array.isArray(record.tags) ? (record.tags as string[]).slice(0, 20) : [],
+         frontLanguage: parseLanguage(record.frontLanguage),
+         backLanguage: parseLanguage(record.backLanguage),
       });
    });
    return { rows, errors };

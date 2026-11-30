@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation } from 'preact-iso';
+import { Volume2 } from 'lucide-react';
 import { Button } from '@caly/ui/components/button';
 import { Input } from '@caly/ui/components/input';
 import { Label } from '@caly/ui/components/label';
@@ -23,7 +24,9 @@ import {
    TableHeader,
    TableRow,
 } from '@caly/ui/components/table';
+import { SPEECH_LANGUAGES, baseLanguage, languageLabel, languageSample } from '@caly/shared';
 import type { SessionInfo } from '@caly/shared';
+import { useSpeech, useSpeechSettings, useSpeechVoices } from '@caly/ui/speech';
 import {
    listSessions,
    requestMagicLink,
@@ -45,6 +48,9 @@ export function Settings() {
    const { theme, setTheme } = useTheme();
    const { arcadeEnabled, setArcadeEnabled } = useArcadeEnabled();
    const { pixel, setPixel } = useUiStyle();
+   const [speech, setSpeech] = useSpeechSettings();
+   const voices = useSpeechVoices();
+   const { supported: speechSupported, speak } = useSpeech();
    const [tab, setTab] = useState('account');
    const [invite, setInvite] = useState('');
    const [sessions, setSessions] = useState<SessionInfo[]>([]);
@@ -93,6 +99,38 @@ export function Settings() {
       setStatus('Sign-in email sent.');
    }
 
+   const languageItems = SPEECH_LANGUAGES.map((language) => ({
+      value: language.tag,
+      label: language.label,
+   }));
+   if (!languageItems.some((item) => item.value === speech.language)) {
+      languageItems.unshift({ value: speech.language, label: languageLabel(speech.language) });
+   }
+
+   const installedVoices = voices.filter(
+      (voice) => baseLanguage(voice.lang) === baseLanguage(speech.language),
+   );
+   const seenVoices = new Set<string>();
+   const voiceItems = [{ value: 'auto', label: 'Automatic (best match)' }];
+   for (const voice of installedVoices) {
+      if (seenVoices.has(voice.voiceURI)) continue;
+      seenVoices.add(voice.voiceURI);
+      voiceItems.push({
+         value: voice.voiceURI,
+         label: `${voice.name} (${voice.lang})${voice.localService ? '' : ' · network'}`,
+      });
+   }
+   const installedVoiceCount = voiceItems.length - 1;
+   const selectedVoice = voiceItems.some((item) => item.value === speech.voiceURI)
+      ? (speech.voiceURI ?? 'auto')
+      : 'auto';
+
+   function changeSpeechLanguage(value: string) {
+      const previous = voices.find((voice) => voice.voiceURI === speech.voiceURI);
+      const keepVoice = Boolean(previous && baseLanguage(previous.lang) === baseLanguage(value));
+      setSpeech({ language: value, voiceURI: keepVoice ? speech.voiceURI : null });
+   }
+
    return (
       <section className='flex flex-col gap-6'>
          <h1 className='font-heading text-2xl font-medium'>Settings</h1>
@@ -105,6 +143,7 @@ export function Settings() {
                <TabsTrigger value='account'>Account</TabsTrigger>
                <TabsTrigger value='sessions'>Sessions</TabsTrigger>
                <TabsTrigger value='preferences'>Preferences</TabsTrigger>
+               <TabsTrigger value='audio'>Audio</TabsTrigger>
             </TabsList>
 
             <TabsContent value='account'>
@@ -266,6 +305,125 @@ export function Settings() {
                            placeholder='Only when the deployment requires it'
                            onInput={(event) => setInvite((event.target as HTMLInputElement).value)}
                         />
+                     </div>
+                  </CardContent>
+               </Card>
+            </TabsContent>
+
+            <TabsContent value='audio'>
+               <Card>
+                  <CardHeader>
+                     <CardTitle>Audio</CardTitle>
+                     <CardDescription>
+                        Read cards aloud with the voices built into your browser and operating
+                        system. Card text never leaves this device.
+                     </CardDescription>
+                  </CardHeader>
+                  <CardContent className='flex flex-col gap-4'>
+                     {!speechSupported && (
+                        <Alert variant='info'>
+                           <AlertDescription>
+                              This browser does not expose a speech engine. Try Chrome, Edge,
+                              Firefox, or Safari; cards still work silently.
+                           </AlertDescription>
+                        </Alert>
+                     )}
+
+                     <div className='flex items-start justify-between gap-4 rounded-lg border p-3'>
+                        <div className='flex flex-col gap-0.5'>
+                           <Label htmlFor='auto-speak-prompt'>Read the prompt automatically</Label>
+                           <p className='text-xs text-muted-foreground'>
+                              Speak each new card as it appears in a study session.
+                           </p>
+                        </div>
+                        <Switch
+                           id='auto-speak-prompt'
+                           checked={speech.autoSpeakPrompt}
+                           onCheckedChange={(checked) => setSpeech({ autoSpeakPrompt: checked })}
+                        />
+                     </div>
+
+                     <div className='flex items-start justify-between gap-4 rounded-lg border p-3'>
+                        <div className='flex flex-col gap-0.5'>
+                           <Label htmlFor='auto-speak-answer'>Read the answer on reveal</Label>
+                           <p className='text-xs text-muted-foreground'>
+                              Speak the answer when you flip a flashcard. Off by default so a spoken
+                              answer never gives anything away.
+                           </p>
+                        </div>
+                        <Switch
+                           id='auto-speak-answer'
+                           checked={speech.autoSpeakAnswer}
+                           onCheckedChange={(checked) => setSpeech({ autoSpeakAnswer: checked })}
+                        />
+                     </div>
+
+                     <div className='grid gap-3 sm:grid-cols-2'>
+                        <div className='flex flex-col gap-1.5'>
+                           <Label htmlFor='speech-language'>Default language</Label>
+                           <Select
+                              id='speech-language'
+                              value={speech.language}
+                              onValueChange={changeSpeechLanguage}
+                              items={languageItems}
+                           />
+                           <p className='text-xs text-muted-foreground'>
+                              Used when a card does not name its own language.
+                           </p>
+                        </div>
+                        <div className='flex flex-col gap-1.5'>
+                           <Label htmlFor='speech-voice'>Voice</Label>
+                           <Select
+                              id='speech-voice'
+                              value={selectedVoice}
+                              onValueChange={(value) =>
+                                 setSpeech({ voiceURI: value === 'auto' ? null : value })
+                              }
+                              items={voiceItems}
+                           />
+                           <p className='text-xs text-muted-foreground'>
+                              {speechSupported
+                                 ? `${installedVoiceCount} voice${installedVoiceCount === 1 ? '' : 's'} found for ${languageLabel(speech.language)}.`
+                                 : 'No speech engine detected.'}
+                           </p>
+                        </div>
+                     </div>
+
+                     <div className='flex flex-col gap-1.5'>
+                        <div className='flex items-center justify-between gap-2'>
+                           <Label htmlFor='speech-rate'>Speaking rate</Label>
+                           <span className='text-xs text-muted-foreground tabular-nums'>
+                              {Math.round(speech.rate * 100)}%
+                           </span>
+                        </div>
+                        <input
+                           id='speech-rate'
+                           type='range'
+                           min='0.5'
+                           max='1.5'
+                           step='0.05'
+                           value={speech.rate}
+                           className='w-full accent-primary'
+                           onInput={(event) =>
+                              setSpeech({ rate: Number((event.target as HTMLInputElement).value) })
+                           }
+                        />
+                     </div>
+
+                     <div>
+                        <Button
+                           size='sm'
+                           variant='outline'
+                           disabled={!speechSupported}
+                           onClick={() =>
+                              speak(languageSample(speech.language), {
+                                 id: 'speech-test',
+                                 language: speech.language,
+                              })
+                           }
+                        >
+                           <Volume2 /> Test voice
+                        </Button>
                      </div>
                   </CardContent>
                </Card>

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { languageTagSchema } from '../domain/languages';
 import { MAX_IMPORT_BYTES, MAX_TAG_LENGTH, MAX_TAGS_PER_CARD } from '../domain/limits';
 import { idSchema, isoDateSchema } from './common';
 import { DELIMITER_CHOICES, TAG_SEPARATORS } from './import';
@@ -33,6 +34,9 @@ export const cardSchema = z.object({
    correctChoice: z.number().int().nullable(),
    imageMediaId: idSchema.nullable(),
    audioMediaId: idSchema.nullable(),
+   /** Optional BCP-47 tags that tell text-to-speech how to pronounce each side. */
+   frontLanguage: languageTagSchema.nullable(),
+   backLanguage: languageTagSchema.nullable(),
    tags: z.array(tagSchema),
    status: cardStatusSchema,
    source: cardSourceSchema,
@@ -55,6 +59,8 @@ export const createCardInputSchema = z
       tags: z.array(tagSchema).max(MAX_TAGS_PER_CARD).default([]),
       imageMediaId: idSchema.optional(),
       audioMediaId: idSchema.optional(),
+      frontLanguage: languageTagSchema.optional(),
+      backLanguage: languageTagSchema.optional(),
       status: cardStatusSchema.default('active'),
       source: cardSourceSchema.default('manual'),
    })
@@ -107,6 +113,8 @@ export const updateCardInputSchema = z.object({
    tags: z.array(tagSchema).max(MAX_TAGS_PER_CARD).optional(),
    imageMediaId: idSchema.nullable().optional(),
    audioMediaId: idSchema.nullable().optional(),
+   frontLanguage: languageTagSchema.nullable().optional(),
+   backLanguage: languageTagSchema.nullable().optional(),
    status: cardStatusSchema.optional(),
 });
 

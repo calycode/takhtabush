@@ -8,6 +8,7 @@
       "./components/*": "./src/components/*.tsx",
       "./study": "./src/study/index.ts",
       "./study/*": "./src/study/*.tsx",
+      "./speech": "./src/speech/index.ts",
       "./markdown": "./src/markdown/index.ts",
       "./markdown/*": "./src/markdown/*.tsx",
       "./arcade": "./src/arcade/index.ts",

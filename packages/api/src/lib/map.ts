@@ -45,6 +45,8 @@ export function mapCard(row: Record<string, unknown>): Card {
             : Number(row.correct_choice),
       imageMediaId: (row.image_media_id as string | null) ?? null,
       audioMediaId: (row.audio_media_id as string | null) ?? null,
+      frontLanguage: (row.front_language as string | null) ?? null,
+      backLanguage: (row.back_language as string | null) ?? null,
       tags: tagsJson ? (JSON.parse(tagsJson) as string[]) : [],
       status: (row.status as Card['status']) ?? 'active',
       source: (row.source as Card['source']) ?? 'manual',

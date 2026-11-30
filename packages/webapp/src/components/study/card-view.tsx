@@ -14,6 +14,8 @@ export function toStudyCardData(item: Card): StudyCardData {
       correctChoice: item.correctChoice,
       imageUrl: item.imageMediaId ? `/media/${item.imageMediaId}` : null,
       audioUrl: item.audioMediaId ? `/media/${item.audioMediaId}` : null,
+      frontLanguage: item.frontLanguage,
+      backLanguage: item.backLanguage,
    };
 }
 
