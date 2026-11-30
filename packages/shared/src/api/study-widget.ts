@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { cardTypeSchema } from './cards';
 import { idSchema } from './common';
+import { languageTagSchema } from '../domain/languages';
 import { sessionStatusSchema, studyModeSchema } from '../domain/modes';
 
 /**
@@ -75,6 +76,8 @@ export const studyWidgetCardSchema = z.object({
    correctChoice: z.number().int().nullable(),
    imageUrl: z.string().nullable(),
    audioUrl: z.string().nullable(),
+   frontLanguage: languageTagSchema.nullable(),
+   backLanguage: languageTagSchema.nullable(),
 });
 
 export type StudyWidgetCard = z.infer<typeof studyWidgetCardSchema>;

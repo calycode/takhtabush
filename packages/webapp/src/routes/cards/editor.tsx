@@ -46,6 +46,8 @@ export function CardEditor({ id, cardId }: { id?: string; cardId?: string }) {
             tags: draft.tags,
             imageMediaId: draft.imageMediaId ?? null,
             audioMediaId: draft.audioMediaId ?? null,
+            frontLanguage: draft.frontLanguage ?? null,
+            backLanguage: draft.backLanguage ?? null,
          });
          setCard(result.data);
          setSaved(true);
@@ -108,6 +110,8 @@ export function CardEditor({ id, cardId }: { id?: string; cardId?: string }) {
                      tags: card.tags,
                      imageMediaId: card.imageMediaId,
                      audioMediaId: card.audioMediaId,
+                     frontLanguage: card.frontLanguage,
+                     backLanguage: card.backLanguage,
                   }}
                   typeLocked
                   submitLabel='Save'

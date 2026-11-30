@@ -197,6 +197,8 @@ export function buildMcpServices(
                   correctChoice: card.correctChoice,
                   imageUrl: card.imageMediaId ? `${base}/media/${card.imageMediaId}` : null,
                   audioUrl: card.audioMediaId ? `${base}/media/${card.audioMediaId}` : null,
+                  frontLanguage: card.frontLanguage,
+                  backLanguage: card.backLanguage,
                });
             }
             return {

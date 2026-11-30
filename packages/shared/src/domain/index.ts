@@ -8,3 +8,5 @@ export * from './study-card';
 export * from './game';
 export * from './achievements';
 export * from './markdown';
+export * from './languages';
+export * from './speech';

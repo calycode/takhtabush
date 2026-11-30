@@ -4,10 +4,13 @@ import {
    checkCloze,
    cardAnswer,
    choiceOptionsFor,
+   clozeAnswerSpeechText,
+   clozePromptSpeechText,
    gradeFromPerformance,
    interactionFor,
    markdownToText,
    maskCloze,
+   speechText,
    type ReviewResponse,
    type StudyCardData,
    type StudyMode,
@@ -16,6 +19,9 @@ import {
 import { Button } from '#components/button';
 import { Card as UICard } from '#components/card';
 
+import { SpeakButton } from '../speech/speak-button';
+import { useSpeechSettings } from '../speech/settings';
+import { useSpeech } from '../speech/use-speech';
 import { ChoiceOptions } from './choice-options';
 import { GradeBar, STUDY_GRADES, type StudyGrade } from './grade-bar';
 import { StudyCardShell } from './study-card-shell';
@@ -50,16 +56,37 @@ export function StudyCard({ card, mode, pool, busy, onAnswered }: StudyCardProps
 
    const correctValue = useMemo(() => cardAnswer(card), [card]);
 
+   const [speechSettings] = useSpeechSettings();
+   const { supported, speak, stop } = useSpeech();
+   const frontLanguage = card.frontLanguage ?? speechSettings.language;
+   const backLanguage = card.backLanguage ?? speechSettings.language;
+   const promptSpeechText = useMemo(
+      () =>
+         interaction === 'cloze' ? clozePromptSpeechText(clozeSentence) : speechText(card.front),
+      [interaction, clozeSentence, card.front],
+   );
+   const answerSpeechText = useMemo(
+      () =>
+         interaction === 'cloze'
+            ? clozeAnswerSpeechText(clozeSentence)
+            : interaction === 'choice'
+              ? speechText(correctValue)
+              : speechText(card.back ?? ''),
+      [interaction, clozeSentence, correctValue, card.back],
+   );
+
    const options = useMemo(
       () => (interaction === 'choice' ? choiceOptionsFor(card, pool, optionSeed) : []),
       [interaction, card, pool, optionSeed],
    );
 
    function answer(response: ReviewResponse) {
+      stop();
       if (!busy) onAnswered(response);
    }
 
    function afterCheck(correct: boolean) {
+      stop();
       const response = gradeFromPerformance({
          correct,
          durationMs: Date.now() - startedAt.current,
@@ -87,6 +114,29 @@ export function StudyCard({ card, mode, pool, busy, onAnswered }: StudyCardProps
       if (interaction === 'typed' || interaction === 'cloze') inputRef.current?.focus();
    }, [interaction]);
 
+   // Read the prompt once per card. Switching cards or leaving the session
+   // stops whatever is still playing.
+   useEffect(() => {
+      if (!supported || !speechSettings.autoSpeakPrompt || !promptSpeechText) return;
+      speak(promptSpeechText, { id: `${card.id}-prompt`, language: frontLanguage });
+      return stop;
+   }, [card.id]);
+
+   const announcedAnswer = useRef(false);
+   useEffect(() => {
+      if (!revealed) {
+         announcedAnswer.current = false;
+         return;
+      }
+      if (announcedAnswer.current) return;
+      announcedAnswer.current = true;
+      // Do not let a still-running prompt talk over the revealed answer.
+      stop();
+      if (supported && speechSettings.autoSpeakAnswer && answerSpeechText) {
+         speak(answerSpeechText, { id: `${card.id}-answer`, language: backLanguage });
+      }
+   }, [revealed]);
+
    useEffect(() => {
       function onKey(event: KeyboardEvent) {
          if (interaction === 'flashcards') {
@@ -95,7 +145,18 @@ export function StudyCard({ card, mode, pool, busy, onAnswered }: StudyCardProps
                setRevealed(true);
                return;
             }
+            const plainKey = !event.ctrlKey && !event.metaKey && !event.altKey;
+            if (plainKey && event.key.toLowerCase() === 's') {
+               event.preventDefault();
+               speak(promptSpeechText, { id: `${card.id}-prompt`, language: frontLanguage });
+               return;
+            }
             if (!revealed) return;
+            if (plainKey && event.key.toLowerCase() === 'a') {
+               event.preventDefault();
+               speak(answerSpeechText, { id: `${card.id}-answer`, language: backLanguage });
+               return;
+            }
             const match = STUDY_GRADES.find((item) => item.key === event.key);
             if (match) answer(match.response);
             return;
@@ -124,6 +185,22 @@ export function StudyCard({ card, mode, pool, busy, onAnswered }: StudyCardProps
             type={card.type}
             imageUrl={card.imageUrl}
             audioUrl={card.audioUrl}
+            promptSpeech={
+               <SpeakButton
+                  id={`${card.id}-prompt`}
+                  text={promptSpeechText}
+                  language={frontLanguage}
+                  label='Read the prompt aloud'
+               />
+            }
+            answerSpeech={
+               <SpeakButton
+                  id={`${card.id}-answer`}
+                  text={answerSpeechText}
+                  language={backLanguage}
+                  label='Read the answer aloud'
+               />
+            }
             action={
                interaction === 'flashcards' && !revealed ? (
                   <Button

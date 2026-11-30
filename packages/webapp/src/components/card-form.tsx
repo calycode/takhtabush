@@ -6,7 +6,7 @@ import { Textarea } from '@caly/ui/components/textarea';
 import { Select } from '@caly/ui/components/select';
 import { MarkdownEditor } from '@caly/ui/markdown';
 import { Alert, AlertDescription } from '@caly/ui/components/alert';
-import type { CardType } from '@caly/shared';
+import { SPEECH_LANGUAGES, type CardType } from '@caly/shared';
 import { MediaPicker } from './media-picker';
 import { TagsField } from './tags-field';
 
@@ -20,6 +20,8 @@ export type CardDraft = {
    tags: string[];
    imageMediaId?: string;
    audioMediaId?: string;
+   frontLanguage?: string;
+   backLanguage?: string;
 };
 
 type InitialCard = Partial<{
@@ -32,7 +34,40 @@ type InitialCard = Partial<{
    tags: string[];
    imageMediaId: string | null;
    audioMediaId: string | null;
+   frontLanguage: string | null;
+   backLanguage: string | null;
 }>;
+
+const AUTO_LANGUAGE = 'auto';
+
+const LANGUAGE_ITEMS = [
+   { value: AUTO_LANGUAGE, label: 'Automatic (reader default)' },
+   ...SPEECH_LANGUAGES.map((language) => ({ value: language.tag, label: language.label })),
+];
+
+function LanguagePicker({
+   id,
+   label,
+   value,
+   onChange,
+}: {
+   id: string;
+   label: string;
+   value: string;
+   onChange: (value: string) => void;
+}) {
+   return (
+      <div className='flex flex-col gap-1.5'>
+         <Label htmlFor={id}>{label}</Label>
+         <Select
+            id={id}
+            value={value || AUTO_LANGUAGE}
+            onValueChange={(next) => onChange(next === AUTO_LANGUAGE ? '' : next)}
+            items={LANGUAGE_ITEMS}
+         />
+      </div>
+   );
+}
 
 export const CARD_TYPE_OPTIONS: Array<{ value: CardType; label: string }> = [
    { value: 'term_definition', label: 'Term / definition' },
@@ -92,6 +127,8 @@ export function CardForm({
    const [audioMediaId, setAudioMediaId] = useState<string | undefined>(
       initial?.audioMediaId ?? undefined,
    );
+   const [frontLanguage, setFrontLanguage] = useState(initial?.frontLanguage ?? '');
+   const [backLanguage, setBackLanguage] = useState(initial?.backLanguage ?? '');
    const [error, setError] = useState<string | null>(null);
 
    function submit(event: Event) {
@@ -109,6 +146,8 @@ export function CardForm({
          tags,
          imageMediaId,
          audioMediaId,
+         frontLanguage: frontLanguage || undefined,
+         backLanguage: backLanguage || undefined,
       };
       if (type === 'term_definition' || type === 'typed' || type === 'image_prompt')
          draft.back = back;
@@ -148,6 +187,15 @@ export function CardForm({
                <p className='text-xs text-muted-foreground'>
                   Wrap hidden tokens in double braces: {'{{like this}}'}.
                </p>
+               <LanguagePicker
+                  id='cloze-language'
+                  label='Pronunciation language'
+                  value={frontLanguage}
+                  onChange={(value) => {
+                     setFrontLanguage(value);
+                     setBackLanguage(value);
+                  }}
+               />
             </div>
          ) : (
             <div className='flex flex-col gap-1.5'>
@@ -229,6 +277,28 @@ export function CardForm({
                      </Button>
                   </div>
                )}
+            </div>
+         )}
+
+         {type !== 'cloze' && (
+            <div className='flex flex-col gap-1.5'>
+               <div className='grid gap-3 sm:grid-cols-2'>
+                  <LanguagePicker
+                     id='front-language'
+                     label='Prompt language'
+                     value={frontLanguage}
+                     onChange={setFrontLanguage}
+                  />
+                  <LanguagePicker
+                     id='back-language'
+                     label='Response language'
+                     value={backLanguage}
+                     onChange={setBackLanguage}
+                  />
+               </div>
+               <p className='text-xs text-muted-foreground'>
+                  Used by text-to-speech. Automatic follows the reader’s saved voice.
+               </p>
             </div>
          )}
 

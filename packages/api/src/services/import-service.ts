@@ -58,6 +58,8 @@ export async function importIntoDeck(
          front: row.front,
          back: row.back,
          tags,
+         frontLanguage: row.frontLanguage,
+         backLanguage: row.backLanguage,
          status: 'active',
          source: 'import',
       };
@@ -118,7 +120,13 @@ export async function importIntoDeck(
                deckId,
                authorId: userId,
                snapshot: snapshots.get(cardId) ?? {},
-               patch: { back: patch.back ?? null, tags: patch.tags, status: 'active' as const },
+               patch: {
+                  back: patch.back ?? null,
+                  tags: patch.tags,
+                  status: 'active' as const,
+                  ...(patch.frontLanguage ? { frontLanguage: patch.frontLanguage } : {}),
+                  ...(patch.backLanguage ? { backLanguage: patch.backLanguage } : {}),
+               },
             };
          });
          await updateCardRows(env, patches);

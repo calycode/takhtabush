@@ -15,6 +15,10 @@ export type StudyCardShellProps = {
    showType?: boolean;
    imageUrl?: string | null;
    audioUrl?: string | null;
+   /** Optional speaker control rendered beside the Prompt label. */
+   promptSpeech?: ComponentChildren;
+   /** Optional speaker control rendered beside the Answer label. */
+   answerSpeech?: ComponentChildren;
    /** Slot between the prompt and the interaction body (e.g. a Reveal button). */
    action?: ComponentChildren;
    /** Interaction body (choice grid, typed input, result line). */
@@ -33,6 +37,8 @@ export function StudyCardShell({
    showType = true,
    imageUrl,
    audioUrl,
+   promptSpeech,
+   answerSpeech,
    action,
    children,
 }: StudyCardShellProps) {
@@ -56,8 +62,9 @@ export function StudyCardShell({
          )}
 
          <div className='flex w-full min-w-0 flex-col items-center gap-1'>
-            <span className='text-[0.625rem] tracking-wide text-muted-foreground uppercase'>
+            <span className='inline-flex items-center gap-0.5 text-[0.625rem] tracking-wide text-muted-foreground uppercase'>
                Prompt
+               {promptSpeech}
             </span>
             <p className='max-w-full text-lg font-medium text-balance wrap-anywhere sm:text-xl'>
                {prompt}
@@ -70,8 +77,9 @@ export function StudyCardShell({
 
          {revealed && (
             <div className='flex w-full min-w-0 flex-col items-center gap-1 border-t pt-4'>
-               <span className='text-[0.625rem] tracking-wide text-muted-foreground uppercase'>
+               <span className='inline-flex items-center gap-0.5 text-[0.625rem] tracking-wide text-muted-foreground uppercase'>
                   Answer
+                  {answerSpeech}
                </span>
                {answer ? (
                   <Markdown

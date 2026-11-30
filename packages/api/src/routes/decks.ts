@@ -92,6 +92,8 @@ export const deckRoutes = new Hono<AppBindings>()
                back: card.back,
                type: card.type,
                tags: card.tags,
+               frontLanguage: card.frontLanguage,
+               backLanguage: card.backLanguage,
             })),
             null,
             2,

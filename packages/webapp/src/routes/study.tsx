@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'preact-iso';
+import { Volume2, VolumeX } from 'lucide-react';
 import { Button, buttonVariants } from '@caly/ui/components/button';
 import { Progress } from '@caly/ui/components/progress';
 import { Skeleton } from '@caly/ui/components/skeleton';
@@ -26,6 +27,7 @@ import { listAllDeckCards } from '../lib/api/decks';
 import { abandonSession, completeSession, getSession, recordReview } from '../lib/api/study';
 import { announceAchievements } from '../lib/achievements';
 import { MatchingPairs, type PairSignals } from '@caly/ui/study';
+import { cancelSpeech, speechSupported, useSpeechSettings } from '@caly/ui/speech';
 import { ArcadeSession } from '../components/arcade/arcade-session';
 import { StudyCard, interactionFor, toStudyCardData } from '../components/study/card-view';
 
@@ -45,6 +47,9 @@ export function StudySession({ sessionId }: { sessionId?: string }) {
    const [error, setError] = useState<string | null>(null);
    const [busy, setBusy] = useState(false);
    const [exitOpen, setExitOpen] = useState(false);
+   const [speechSettings, updateSpeechSettings] = useSpeechSettings();
+   const [speechAvailable] = useState(speechSupported);
+   const speechOn = speechSettings.autoSpeakPrompt || speechSettings.autoSpeakAnswer;
 
    useEffect(() => {
       (async () => {
@@ -212,7 +217,7 @@ export function StudySession({ sessionId }: { sessionId?: string }) {
    const answered = Math.min(reviewed.size + index + (isPairs ? matchedInBatch : 0), total);
 
    const HINTS = {
-      flashcards: 'Space to reveal · 1–4 to grade · Esc to exit',
+      flashcards: 'Space to reveal · S to hear · 1–4 to grade · Esc to exit',
       choice: 'Choose the correct option',
       typed: 'Type your answer, then press Enter',
       cloze: 'Fill in the blank, then press Enter',
@@ -248,6 +253,28 @@ export function StudySession({ sessionId }: { sessionId?: string }) {
                <span className='text-xs whitespace-nowrap text-muted-foreground'>
                   {answered} / {total}
                </span>
+               {speechAvailable && (
+                  <Button
+                     variant='ghost'
+                     size='sm'
+                     aria-pressed={speechOn}
+                     title={speechOn ? 'Turn speech off' : 'Read cards aloud'}
+                     onClick={() => {
+                        if (speechOn) {
+                           cancelSpeech();
+                           updateSpeechSettings({
+                              autoSpeakPrompt: false,
+                              autoSpeakAnswer: false,
+                           });
+                        } else {
+                           updateSpeechSettings({ autoSpeakPrompt: true });
+                        }
+                     }}
+                  >
+                     {speechOn ? <Volume2 /> : <VolumeX />}
+                     <span className='max-sm:hidden'>Audio</span>
+                  </Button>
+               )}
                <Button
                   variant='ghost'
                   size='sm'

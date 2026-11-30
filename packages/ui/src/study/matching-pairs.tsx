@@ -1,10 +1,13 @@
 import { useMemo, useRef, useState } from 'react';
 import type { StudyCardData } from '@caly/shared';
-import { cardAnswer, seededShuffle } from '@caly/shared';
+import { cardAnswer, clozePromptSpeechText, seededShuffle, speechText } from '@caly/shared';
 
 import { Button } from '#components/button';
 import { Card as UICard, CardContent } from '#components/card';
 import { cn } from '#lib/utils';
+
+import { useSpeechSettings } from '../speech/settings';
+import { useSpeech } from '../speech/use-speech';
 
 export type PairSignals = { attempts: number; durationMs: number };
 
@@ -39,10 +42,23 @@ export function MatchingPairs({
    const [wrong, setWrong] = useState<string | null>(null);
    const attempts = useRef<Record<string, number>>({});
    const startedAt = useRef<Record<string, number>>({});
+   const [speechSettings] = useSpeechSettings();
+   const { speak } = useSpeech();
 
    function selectLeft(id: string) {
       setSelected(id);
       if (!startedAt.current[id]) startedAt.current[id] = Date.now();
+      const card = cards.find((item) => item.id === id);
+      if (card && speechSettings.autoSpeakPrompt) {
+         const text =
+            card.type === 'cloze'
+               ? clozePromptSpeechText(card.clozeText ?? card.front)
+               : speechText(card.front);
+         speak(text, {
+            id: `${card.id}-prompt`,
+            language: card.frontLanguage ?? speechSettings.language,
+         });
+      }
    }
 
    async function tryMatch(rightId: string) {

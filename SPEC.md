@@ -310,6 +310,8 @@ bounded by the 500-card cap and are not cached.
 
 **[R2] Authoring**: all five types are creatable/editable in the webapp (`CardForm`); `image_prompt` requires an uploaded image. Any card may also carry optional image/audio media. Tags are a JSON array; authored as a comma-separated field with display chips and filtering.
 
+**[R15] Pronunciation languages**: cards carry optional `front_language` and `back_language` BCP-47 tags (`es-ES`, `ja-JP`, `zh-Hans-CN`). They are nullable; null means "use the reader's saved speech language". A cloze card uses one language for both sides. The tags never change scheduling or grading — they only tell text-to-speech how to pronounce each face.
+
 ## 5. Storage and media
 
 ### 5.1 R2 layout
@@ -691,6 +693,8 @@ Navigation (header nav), decks (Card, Badge, Button, Input, Dialog, Table), card
 
 Reviews are recorded optimistically; the API appends the event and returns updated scheduler state. Keyboard: `Space` reveal, `1`–`4` grade, **[R5]** `1`–`n` to pick a multiple-choice option. **[R4]** Exiting opens a dialog to either **Pause & resume later** (keeps the session active and resumable from the dashboard) or **Abandon session** (marks it abandoned) — leaving is never implicit.
 
+**[R15] Speech**: the webapp and study widget read card text with the browser's native `speechSynthesis` API; no audio is uploaded, generated server-side, or sent to a third party. The prompt and answer each carry a speaker control, and the answer is only offered after reveal. The prompt auto-reads by default (toggleable in the study header and Settings), while answer auto-read is opt-in. A card's `front_language`/`back_language` wins, otherwise the reader's saved default language applies; voice, rate, language, and both auto-read flags live in `localStorage` under `takhtabush:speech`. In flashcards, `S` repeats the prompt and `A` (after reveal) reads the answer. Unsupported browsers render no controls and sessions remain fully usable.
+
 ### 10.6 Empty and error states
 
 Every screen defines an empty state with a primary action, a loading skeleton, an error state with retry, a permission/auth state, and an AI-unavailable state that preserves manual functionality.
@@ -957,3 +961,4 @@ Multi-tenant organizations and billing; realtime collaborative editing; public m
 - **Revision 12 (2026-10-30)** — D1 cost engineering and organisation: flat `collections` replace the unused `folders` prototype (`decks.collection_id`, `ON DELETE SET NULL`, `position`); shared hard limits (500 cards/deck, 100/bulk create, 500 import rows, 20 tags, 200 decks/collection, 100 collections) are enforced on every API/MCP write with stable 409 codes; the study-session snapshot, import, bulk create, cleanup, and stats paths are batched (no query-per-row loops); `decks.card_count` is reserved atomically and `learning_state.deck_id` scopes due queries; the measured before/after model lives in `docs/developer/d1-cost-model.md`.
 - **Revision 13 (2026-10-30)** — D1 cost follow-ups: a separate `CACHE` KV namespace caches only the derived review streak (10-minute TTL) and global tag summary (5-minute TTL) and fails open when absent; `card_tags` indexes tag filters and is maintained on every card write; owner-wide front search uses a trigram FTS5 index with a `LIKE` fallback for short or already-bounded queries; and auth resolves the session and user in one `sessions JOIN users` query. Collection rename/reorder completes the deck-library UI. Measured before/after and the cache policy live in `docs/developer/d1-cost-model.md`.
 - **Revision 14 (2026-11-09)** — one-time email sign-in code: the magic-link email now carries a six-digit code, `POST /api/v1/auth/verify-code` exchanges `{ email, code }` for a session, the code hash lives in `magic_link_tokens.code_hash`, and either the code or the link consumes the same row. The login screen and browser-extension auth window support the code path.
+- **Revision 15 (2026-11-29)** — browser-native speech for language learning: optional per-card `front_language`/`back_language` BCP-47 tags (`migration 0013`), shared markdown-to-speech helpers, a `@caly/ui/speech` module over `speechSynthesis` (auto-read prompt, opt-in answer read, voice/rate/language preferences in `localStorage`), speaker controls in study, matching, deck lists, and card details, and an Audio settings tab. No server-side synthesis or new network egress.

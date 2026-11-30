@@ -21,6 +21,8 @@ const snapshot = {
          correctChoice: null,
          imageUrl: null,
          audioUrl: null,
+         frontLanguage: 'es-ES',
+         backLanguage: 'en-US',
       },
    ],
    fallbackStudyPath: '/study/stu_1',

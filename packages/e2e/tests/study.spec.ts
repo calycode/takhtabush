@@ -1,8 +1,40 @@
 import { createDeckWithCards } from '../support/api';
 import { uniqueName } from '../support/constants';
 import { expect, test } from '../support/fixtures';
+import { installFakeSpeech } from '../support/speech';
 
 test.describe('study', () => {
+   test('reads each side of a card in its own language', async ({ page, api }) => {
+      const deck = await api.createDeck({ title: uniqueName('speech deck') });
+      await api.createCard(deck.id, {
+         type: 'term_definition',
+         front: 'Hola',
+         back: 'Hello',
+         frontLanguage: 'es-ES',
+         backLanguage: 'en-US',
+      });
+      await page.addInitScript(installFakeSpeech);
+
+      await page.goto(`/decks/${deck.id}`);
+      await page.getByRole('button', { name: 'Study' }).click();
+      await page.getByRole('dialog').getByRole('button', { name: 'Start' }).click();
+
+      const spoken = () =>
+         page.evaluate(
+            () =>
+               (
+                  window as unknown as {
+                     __spoken?: Array<{ lang: string; text: string }>;
+                  }
+               ).__spoken,
+         );
+      await expect.poll(spoken).toContainEqual({ lang: 'es-ES', text: 'Hola' });
+
+      await page.getByRole('button', { name: 'Reveal answer' }).click();
+      await page.getByRole('button', { name: 'Read the answer aloud' }).click();
+      await expect.poll(spoken).toContainEqual({ lang: 'en-US', text: 'Hello' });
+   });
+
    test('auto-grades a multiple-choice session', async ({ page, api }) => {
       const deck = await api.createDeck({ title: uniqueName('choice deck') });
       await api.createCard(deck.id, {
