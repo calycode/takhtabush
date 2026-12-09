@@ -18,13 +18,13 @@
       "@caly/shared": "workspace:*"
    },
    "devDependencies": {
-      "@types/node": "^26.6.5",
-      "@wxt-dev/auto-icons": "^1.1.2",
+      "@types/node": "^26.6.11",
+      "@wxt-dev/auto-icons": "^2.0.0",
       "linkedom": "^0.18.12",
-      "typescript": "^6.0.3",
-      "vite": "^8.3.6",
-      "vitest": "^5.0.5",
-      "web-ext": "^10.8.0",
+      "typescript": "^7.0.2",
+      "vite": "^8.4.1",
+      "vitest": "^5.1.2",
+      "web-ext": "^10.9.0",
       "wxt": "^0.21.5"
    }
 }
