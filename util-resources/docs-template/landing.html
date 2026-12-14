@@ -11,10 +11,10 @@
          name="viewport"
          content="width=device-width, initial-scale=1.0"
       />
-      <title>Takhtabush — flashcards that remember for you</title>
+      <title>Takhtabush: flashcards that remember for you</title>
       <meta
          name="description"
-         content="A self-hosted flashcard app where the scheduler is the product: six study modes, a deterministic versioned scheduler, an arcade for weak cards, and an MCP endpoint on one Cloudflare Worker."
+         content="A self-hosted flashcard app where the scheduler decides what you study next: six study modes, an arcade for weak cards, and MCP for agents, on one Cloudflare Worker."
       />
       <link
          rel="canonical"
@@ -31,11 +31,11 @@
       />
       <meta
          property="og:title"
-         content="Takhtabush — flashcards that remember for you"
+         content="Takhtabush: flashcards that remember for you"
       />
       <meta
          property="og:description"
-         content="Six study modes, a deterministic versioned scheduler, an arcade for weak cards, and an MCP endpoint on one Cloudflare Worker."
+         content="A self-hosted flashcard app where the scheduler decides what you study next: six study modes, an arcade for weak cards, and MCP for agents, on one Cloudflare Worker."
       />
       <meta
          property="og:url"
@@ -120,9 +120,9 @@
             aria-label="Sections"
          >
             <a href="#loop">The loop</a>
-            <a href="#why">Why it works</a>
             <a href="#modes">Modes</a>
             <a href="#arcade">Arcade</a>
+            <a href="#yours">Yours</a>
             <a href="#selfhost">Self-host</a>
             <a href="%%BASE%%/docs/">Docs</a>
          </nav>
@@ -162,42 +162,31 @@
          <section class="l-hero">
             <div class="l-wrap l-hero__grid">
                <div>
-                  <p class="l-eyebrow">Self-hosted · one Cloudflare Worker</p>
                   <h1 class="l-hero__title">
                      Flashcards that know what you are <em>about to forget</em>.
                   </h1>
                   <p class="l-hero__lede">
-                     Most apps hand you a stack and a stopwatch. Takhtabush reads every answer you
-                     give, then decides which card you see next and when. Six ways to be tested, a
-                     versioned scheduler, and the whole thing on infrastructure you own.
+                     Every flashcard app hands you a deck. This one decides which card you see next.
+                     Answer the card on the right, say how it felt, and watch the due date move: you
+                     bring the cards, Takhtabush keeps the schedule.
                   </p>
                   <div class="l-hero__actions">
                      <a
                         class="l-btn l-btn--primary"
-                        href="#loop"
+                        href="#demo"
                         >Play with the scheduler</a
                      >
                      <a
                         class="l-btn l-btn--ghost"
-                        href="%%BASE%%/docs/"
-                        >Read the docs</a
+                        href="#selfhost"
+                        >Self-host it</a
                      >
                   </div>
-                  <ul class="l-facts">
-                     <li>6 study modes</li>
-                     <li>Deterministic, versioned scheduling</li>
-                     <li>Your Worker, D1, and R2</li>
-                     <li>MIT licensed</li>
-                  </ul>
-                  <p class="l-hero__hint">
-                     <kbd>Space</kbd> reveals, <kbd>1</kbd>–<kbd>4</kbd> grade. The intervals are
-                     computed live by the scheduler the app ships.
-                  </p>
                </div>
 
                <aside
                   class="l-demo"
-                  id="loop"
+                  id="demo"
                   data-demo
                   aria-label="Live scheduler demo"
                >
@@ -255,6 +244,9 @@
                      <div
                         class="l-demo__grades"
                         data-demo-grades
+                        role="group"
+                        aria-label="Grade your answer"
+                        tabindex="-1"
                         hidden
                      >
                         <button
@@ -318,6 +310,8 @@
                         <div
                            class="l-forecast__plot"
                            data-demo-forecast
+                           role="img"
+                           aria-label="Cards due over the next 14 days"
                         ></div>
                         <div class="l-forecast__axis">
                            <span>today</span>
@@ -326,8 +320,7 @@
                      </div>
                   </div>
                   <div class="l-demo__foot">
-                     <span>scheduler v2 · append-only reviews</span>
-                     <span>live math from packages/shared</span>
+                     <span>scheduler v2 · packages/shared</span>
                   </div>
                </aside>
             </div>
@@ -335,102 +328,62 @@
 
          <section
             class="l-section"
-            id="why"
+            id="loop"
          >
-            <div class="l-wrap">
-               <div class="l-section__head">
-                  <p class="l-eyebrow">Why it works</p>
-                  <h2>A stack of cards is not a study plan.</h2>
+            <div class="l-wrap l-loop">
+               <div class="l-loop__copy">
+                  <h2>What just happened to that card?</h2>
                   <p>
-                     Spacing is the part that makes flashcards work, and the part most tools leave
-                     to a streak counter. Here it is a small piece of math you can read, test, and
-                     rebuild.
+                     Nothing vanished into a streak counter. Your grade moved two things: when the
+                     card comes back, and an <strong>ease factor</strong> that sets how fast future
+                     gaps grow.
+                  </p>
+                  <p>
+                     A card you keep rating Easy drifts from a day to a week to a month. One you
+                     fumble returns in ten minutes. Every answer is one line in an append-only
+                     review log, and the schedule is folded back out of that log.
                   </p>
                </div>
 
-               <div class="l-values">
-                  <article class="l-value">
-                     <h3>The scheduler is the product</h3>
-                     <p>
-                        Again, Hard, Good, and Easy move the due date and the ease factor. It is
-                        deterministic and versioned, and every learning state can be rebuilt from
-                        the append-only review log.
-                     </p>
-                     <div class="l-value__visual">
-                        <div
-                           class="l-ladder"
-                           aria-label="Interval ladder"
-                        >
-                           <span>10m</span><i>→</i><span>1d</span><i>→</i><span>6d</span><i>→</i
-                           ><span>15d</span><i>→</i><span>38d</span>
-                        </div>
-                     </div>
-                  </article>
-
-                  <article class="l-value">
-                     <h3>Six ways to be tested</h3>
-                     <p>
-                        Recognition and recall are different skills, so they get different tests.
-                        The launcher only offers modes the deck can actually support.
-                     </p>
-                     <div class="l-value__visual l-samples__row">
-                        <span class="l-chip">flashcards</span>
-                        <span class="l-chip">multiple choice</span>
-                        <span class="l-chip">typed</span>
-                        <span class="l-chip">cloze</span>
-                        <span class="l-chip">matching</span>
-                        <span class="l-chip">mixed</span>
-                     </div>
-                  </article>
-
-                  <article class="l-value">
-                     <h3>Weak cards become bosses</h3>
-                     <p>
-                        Survival gives you three lives. Boss fight turns your leakiest cards into
-                        enemies with HP. A fun session still moves your real due dates.
-                     </p>
-                     <div class="l-value__visual">
-                        <div class="l-hp">
-                           <div
-                              class="l-hp__segments"
-                              role="img"
-                              aria-label="Boss HP: 3 of 5"
-                           >
-                              <span></span><span></span><span></span
-                              ><span data-filled="false"></span><span data-filled="false"></span>
-                           </div>
-                           <span class="l-hp__label">HP 3/5</span>
-                        </div>
-                     </div>
-                  </article>
-
-                  <article class="l-value l-value--wide">
-                     <h3>Private by construction</h3>
-                     <p>
-                        The SPA, API, media proxy, MCP endpoint, OAuth provider, and cleanup cron
-                        deploy together as one Worker. Magic-link sign-in, single tenant by default,
-                        media behind an authenticated proxy, and no analytics vendor in the middle.
-                     </p>
-                     <div class="l-value__visual l-samples__row">
-                        <span class="l-chip">one worker</span>
-                        <span class="l-chip">d1 + r2</span>
-                        <span class="l-chip">magic link</span>
-                        <span class="l-chip">no trackers</span>
-                     </div>
-                  </article>
-
-                  <article class="l-value">
-                     <h3>Agents and imports</h3>
-                     <p>
-                        A scoped MCP endpoint lets Claude, Codex, or ChatGPT read due cards and
-                        write reviews. A browser extension clones Quizlet sets straight into a deck.
-                     </p>
-                     <div class="l-value__visual l-samples__row">
-                        <span class="l-chip">/mcp</span>
-                        <span class="l-chip">api keys</span>
-                        <span class="l-chip">oauth</span>
-                     </div>
-                  </article>
+               <div class="l-ledger">
+                  <table>
+                     <caption class="l-ledger__caption">
+                        One grade, four next dates
+                     </caption>
+                     <thead>
+                        <tr>
+                           <th scope="col">Grade</th>
+                           <th scope="col">What it schedules</th>
+                           <th scope="col">Ease</th>
+                        </tr>
+                     </thead>
+                     <tbody>
+                        <tr>
+                           <td>Again</td>
+                           <td>Back in 10 minutes, repetitions reset</td>
+                           <td>−0.20</td>
+                        </tr>
+                        <tr>
+                           <td>Hard</td>
+                           <td>A shorter step than Good</td>
+                           <td>−0.15</td>
+                        </tr>
+                        <tr>
+                           <td>Good</td>
+                           <td>1 day, then 6, then the last gap × ease</td>
+                           <td>unchanged</td>
+                        </tr>
+                        <tr>
+                           <td>Easy</td>
+                           <td>3 days, then the last gap × ease × 1.3</td>
+                           <td>+0.15</td>
+                        </tr>
+                     </tbody>
+                  </table>
+                  <p class="l-ledger__foot">
+                     Deterministic and versioned: the same card, grade, and clock always land on the
+                     same next date.
+                  </p>
                </div>
             </div>
          </section>
@@ -441,11 +394,11 @@
          >
             <div class="l-wrap">
                <div class="l-section__head">
-                  <p class="l-eyebrow">Study modes</p>
-                  <h2>Six ways to be tested, one memory model.</h2>
+                  <h2>The same card, asked six ways.</h2>
                   <p>
-                     Every mode produces the same four responses, so switching methods never splits
-                     your progress.
+                     Spotting an answer is easier than producing it. The launcher only offers modes
+                     the deck can support, and every mode ends in the same four grades, so mixing
+                     methods never splits a card’s history.
                   </p>
                </div>
 
@@ -501,11 +454,10 @@
          >
             <div class="l-wrap">
                <div class="l-section__head">
-                  <p class="l-eyebrow">The arcade</p>
-                  <h2>For the days when willpower is the problem.</h2>
+                  <h2>And when it comes back as a boss.</h2>
                   <p>
-                     The arcade runs the same deck with a scoreboard. It is on by default, hides in
-                     Settings when you want quiet, and never invents a second kind of progress.
+                     The arcade runs the same deck with a scoreboard. It is on by default, and
+                     Settings can hide it when you want quiet.
                   </p>
                </div>
 
@@ -529,7 +481,9 @@
                               >
                               <span
                                  class="l-boss__hearts"
-                                 aria-label="Lives"
+                                 data-boss-hearts
+                                 role="img"
+                                 aria-label="Lives: 3 of 3"
                               >
                                  <span data-boss-life>♥</span>
                                  <span data-boss-life>♥</span>
@@ -541,7 +495,7 @@
                               class="l-boss__hp"
                               data-boss-hp
                               role="img"
-                              aria-label="Boss HP"
+                              aria-label="Boss HP: 5 of 5"
                            >
                               <span data-filled="true"></span>
                               <span data-filled="true"></span>
@@ -617,28 +571,57 @@
                         <article class="l-arcade__mode">
                            <h3>Survival</h3>
                            <p>
-                              Three lives, a queue, and a combo counter. A miss costs a heart; clear
-                              the queue to finish the run.
+                              Three lives, a queue, and a combo counter. Clear the queue before the
+                              hearts run out.
                            </p>
                         </article>
                         <article class="l-arcade__mode">
                            <h3>Boss fight</h3>
                            <p>
-                              Your weakest cards become bosses with 3–6 HP. Chip them down with
-                              correct answers. Every swing is a graded review.
+                              Your weakest cards turn into enemies with 3–6 HP. Chip them down with
+                              correct answers.
                            </p>
                         </article>
                      </div>
-                     <p class="l-note">
-                        Arcade answers are ordinary reviews. The scheduler cannot tell the
-                        difference, so a fun ten minutes still moves tomorrow’s due pile.
-                     </p>
-                     <p class="l-note">
-                        The arcade stays 8-bit in both skins. Everything else on this page follows
-                        the switch in the header.
+                     <p class="l-pull">
+                        Every hit and miss is an ordinary review.
+                        <span>A fun ten minutes still moves tomorrow’s due pile.</span>
                      </p>
                   </div>
                </div>
+            </div>
+         </section>
+
+         <section
+            class="l-section"
+            id="yours"
+         >
+            <div class="l-wrap l-owns">
+               <div class="l-owns__copy">
+                  <h2>Yours, down to the database.</h2>
+                  <p>
+                     One Cloudflare Worker serves the app, the API, your images, the MCP endpoint,
+                     OAuth for ChatGPT, and the nightly cleanup. Sign in with an email link; the
+                     first account becomes the owner, and uploads sit behind an authenticated proxy.
+                  </p>
+                  <p>No analytics vendor in the middle, no second service to pay for.</p>
+               </div>
+
+               <dl class="l-specs">
+                  <dt>Storage</dt>
+                  <dd>D1 for decks, cards, and review events. R2 for images and audio.</dd>
+                  <dt>Sign-in</dt>
+                  <dd>A magic link or six-digit code by email, carried in HTTP-only cookies.</dd>
+                  <dt>Access</dt>
+                  <dd>Single tenant by default. Add an allowlist when you want company.</dd>
+                  <dt>Agents</dt>
+                  <dd>
+                     Scoped MCP keys or OAuth let Claude, Codex, or ChatGPT read due cards and write
+                     reviews.
+                  </dd>
+                  <dt>Imports</dt>
+                  <dd>A browser extension clones a Quizlet set straight into a deck.</dd>
+               </dl>
             </div>
          </section>
 
@@ -648,16 +631,24 @@
          >
             <div class="l-wrap">
                <div class="l-section__head">
-                  <p class="l-eyebrow">Two skins</p>
                   <h2>Same app, two moods.</h2>
-                  <p>
-                     The app ships the switch you just used: Settings → Preferences → Pixel UI.
-                     Square corners, chunky borders, hard shadows, and pixel type on chrome while
-                     your prose stays readable.
-                  </p>
                </div>
 
                <div class="l-skins__grid">
+                  <div class="l-skins__copy">
+                     <p>
+                        The Clean / Arcade switch in the header is the same one the app ships under
+                        Settings → Preferences → Pixel UI. Pixel mode squares the corners, thickens
+                        borders to 2–3px, adds hard offset shadows and the 8bitcn block ring, and
+                        sets chrome labels in Press Start 2P while paragraphs stay in the sans
+                        stack.
+                     </p>
+                     <p>
+                        The arcade cabinet stays 8-bit either way. Your choice is remembered on the
+                        next visit.
+                     </p>
+                  </div>
+
                   <div class="l-samples">
                      <div class="l-samples__row">
                         <span class="l-samples__label">Buttons</span>
@@ -687,7 +678,7 @@
                      <div>
                         <div class="l-samples__row">
                            <span class="l-samples__label">Progress</span>
-                           <span class="l-hp__label">14 of 20 new</span>
+                           <span class="l-samples__meta">14 of 20 new</span>
                         </div>
                         <div
                            class="l-progress"
@@ -720,31 +711,6 @@
                         </div>
                      </div>
                   </div>
-
-                  <div class="l-skins__copy">
-                     <h2>What changes, in one list.</h2>
-                     <ul class="l-facts l-facts--stack">
-                        <li>
-                           Corners go square and borders go from 1px to 2–3px of foreground ink.
-                        </li>
-                        <li>
-                           Buttons, cards, and panels get the hard offset shadow and the 8bitcn
-                           block ring.
-                        </li>
-                        <li>
-                           Headings, buttons, chips, and keys switch to Press Start 2P; paragraphs
-                           stay in the sans stack.
-                        </li>
-                        <li>
-                           The page background gains a faint CRT scanline. Nothing moves that did
-                           not already move.
-                        </li>
-                     </ul>
-                     <p class="l-note">
-                        The preference is stored under the same key the web app uses, so the two
-                        surfaces agree on what “pixel” means.
-                     </p>
-                  </div>
                </div>
             </div>
          </section>
@@ -755,11 +721,9 @@
          >
             <div class="l-wrap">
                <div class="l-section__head">
-                  <p class="l-eyebrow">Inside the app</p>
-                  <h2>The screens you actually use.</h2>
+                  <h2>Inside the app.</h2>
                   <p>
-                     Three surfaces: what is due, the session itself, and where the weak cards
-                     actually are. Everything else stays out of the way.
+                     Three screens: what is due, the session itself, and where the weak cards are.
                   </p>
                </div>
 
@@ -771,7 +735,7 @@
                         loading="lazy"
                      />
                      <figcaption>
-                        Home. Today’s due pile, the streak, and the next session in one screen.
+                        Home. Today’s due pile, your streak, and the next session on one screen.
                      </figcaption>
                   </figure>
                   <figure class="l-shot">
@@ -781,7 +745,7 @@
                         loading="lazy"
                      />
                      <figcaption>
-                        Study. Reveal, grade, repeat. Keys 1–4 grade without leaving the card.
+                        Study. Reveal, grade, repeat. The card stays put until you have graded it.
                      </figcaption>
                   </figure>
                   <figure class="l-shot">
@@ -804,11 +768,10 @@
          >
             <div class="l-wrap">
                <div class="l-section__head">
-                  <p class="l-eyebrow">Self-host</p>
                   <h2>Clone it, migrate, run it.</h2>
                   <p>
                      Local development needs Node 22 and pnpm. Deploying adds a Cloudflare account
-                     and one command; the Worker, assets, and cron all go up together.
+                     and one command.
                   </p>
                </div>
 
@@ -877,8 +840,8 @@ pnpm dev</span></code></pre>
                      <span class="l-path__eyebrow">For learners</span>
                      <h2 class="l-paths__title">Study your decks</h2>
                      <p>
-                        Build or import decks, pick a mode, and follow the due pile. No setup and no
-                        developer vocabulary required.
+                        Build or import decks, pick a mode, and follow the due pile. No setup
+                        required.
                      </p>
                      <span class="l-path__cta">Open the user guide →</span>
                   </a>
@@ -887,7 +850,7 @@ pnpm dev</span></code></pre>
                      href="%%BASE%%/docs/developer/"
                   >
                      <span class="l-path__eyebrow">For builders</span>
-                     <h2 class="l-paths__title">Self-host or contribute</h2>
+                     <h2 class="l-paths__title">Build and self-host</h2>
                      <p>
                         Architecture, the scheduler, D1 and R2 setup, MCP internals, security, and a
                         generated HTTP and tool reference.

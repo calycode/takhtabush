@@ -207,6 +207,16 @@ function initSchedulerDemo(): void {
             );
          })
          .join('');
+      const spoken = bars
+         .map((count, index) =>
+            count ? `${count} ${index === 0 ? 'today' : `on day ${index}`}` : null,
+         )
+         .filter(Boolean)
+         .join(', ');
+      els.forecast.setAttribute(
+         'aria-label',
+         `Cards due over the next 14 days: ${spoken || 'none'}`,
+      );
    }
 
    function renderGrades(): void {
@@ -226,7 +236,7 @@ function initSchedulerDemo(): void {
       }
    }
 
-   function renderCard(): void {
+   function renderCard(focusReveal = false): void {
       const card = cards[active];
       if (!card) return;
       revealed = false;
@@ -250,9 +260,12 @@ function initSchedulerDemo(): void {
          els.due.textContent = days <= 0 ? 'due now' : `due in ${formatDue(days)}`;
       }
       if (els.grades) els.grades.hidden = true;
-      if (els.reveal) {
-         els.reveal.hidden = false;
-         els.reveal.focus({ preventScroll: true });
+      if (els.reveal) els.reveal.hidden = false;
+      // Only pull focus back into the demo if it started there or was dropped.
+      if (focusReveal) {
+         const activeEl = document.activeElement;
+         const idle = !activeEl || activeEl === document.body || root.contains(activeEl);
+         if (idle) els.reveal?.focus({ preventScroll: true });
       }
       if (els.result) els.result.hidden = true;
       if (els.dueCount) els.dueCount.textContent = String(dueCount());
@@ -265,7 +278,14 @@ function initSchedulerDemo(): void {
       if (!card || revealed || graded) return;
       revealed = true;
       if (els.back) els.back.hidden = false;
-      if (els.grades) els.grades.hidden = false;
+      if (els.grades) {
+         els.grades.hidden = false;
+         // Land focus on the grade group, not on a button: Space must not grade by accident.
+         const activeEl = document.activeElement;
+         if (!activeEl || activeEl === document.body || activeEl === els.reveal) {
+            els.grades.focus({ preventScroll: true });
+         }
+      }
       if (els.reveal) els.reveal.hidden = true;
       renderGrades();
    }
@@ -290,7 +310,7 @@ function initSchedulerDemo(): void {
                : `ease ${easeLabel(before.ease)} → ${easeLabel(next.ease)}`;
          els.result.hidden = false;
          els.result.innerHTML =
-            `<strong>${response}</strong> · next review in ${due}` +
+            `<strong>${response}</strong> · next review in ${due} ` +
             `<span class="l-demo__ease">${easeShift}</span>`;
       }
       if (els.grades) els.grades.hidden = true;
@@ -300,7 +320,7 @@ function initSchedulerDemo(): void {
       pendingTimer = window.setTimeout(() => {
          // New and relearning cards come back later; the rest move on.
          active = (active + 1) % cards.length;
-         renderCard();
+         renderCard(true);
       }, 1500);
    }
 
@@ -356,7 +376,9 @@ function initBossDemo(): void {
    let roundTimer = 0;
 
    const hpSegments = Array.from(root.querySelectorAll<HTMLElement>('[data-boss-hp] span'));
+   const hpBar = root.querySelector<HTMLElement>('[data-boss-hp]');
    const hearts = Array.from(root.querySelectorAll<HTMLElement>('[data-boss-life]'));
+   const heartsEl = root.querySelector<HTMLElement>('[data-boss-hearts]');
    const comboEl = root.querySelector<HTMLElement>('[data-boss-combo]');
    const log = root.querySelector<HTMLElement>('[data-boss-log]');
    const options = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-boss-option]'));
@@ -373,9 +395,13 @@ function initBossDemo(): void {
       hpSegments.forEach((segment, index) => {
          segment.dataset.filled = index < hp ? 'true' : 'false';
       });
+      hpBar?.setAttribute('aria-label', `Boss HP: ${hp} of ${maxHp}`);
       hearts.forEach((heart, index) => {
-         heart.dataset.lost = index >= lives ? 'true' : 'false';
+         const alive = index < lives;
+         heart.dataset.lost = alive ? 'false' : 'true';
+         heart.textContent = alive ? '♥' : '♡';
       });
+      heartsEl?.setAttribute('aria-label', `Lives: ${Math.max(0, lives)} of 3`);
       if (comboEl) comboEl.textContent = combo > 1 ? `COMBO x${combo}` : 'COMBO x1';
       root.dataset.state = hp <= 0 ? 'won' : lives <= 0 ? 'lost' : 'fighting';
    }
@@ -411,7 +437,7 @@ function initBossDemo(): void {
             if (log) {
                log.textContent =
                   hp <= 0
-                     ? `Boss defeated in a ${best}-hit streak. Every hit was an ordinary review.`
+                     ? `Boss defeated in a ${best}-hit streak.`
                      : `Critical hit. HP ${hp}/${maxHp}.`;
             }
          } else {
@@ -420,8 +446,8 @@ function initBossDemo(): void {
             if (log) {
                log.textContent =
                   lives <= 0
-                     ? 'Out of lives. In the app this card returns at the top of tomorrow’s queue.'
-                     : `Miss. The boss hits back — ${lives} ${lives === 1 ? 'life' : 'lives'} left.`;
+                     ? 'Out of lives. The weak card wins this round.'
+                     : `Miss. The boss hits back: ${lives} ${lives === 1 ? 'life' : 'lives'} left.`;
             }
          }
          render();
@@ -452,7 +478,7 @@ export function initLandingCopy(): void {
          button.textContent = 'copied';
          window.setTimeout(() => (button.textContent = 'copy'), 1500);
       } catch {
-         /* clipboard denied — leave the label unchanged */
+         /* clipboard denied: leave the label unchanged */
       }
    });
 }
