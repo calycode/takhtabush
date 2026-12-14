@@ -14,7 +14,7 @@
       <title>Takhtabush: flashcards that remember for you</title>
       <meta
          name="description"
-         content="A self-hosted flashcard app where the scheduler decides what you study next: six study modes, an arcade for weak cards, and MCP for agents, on one Cloudflare Worker."
+         content="A flashcard app that remembers when to show you each card again. Six study modes, an arcade for tough cards, and an AI assistant that quizzes you on any topic, self-hosted on one Cloudflare Worker."
       />
       <link
          rel="canonical"
@@ -41,7 +41,7 @@
       />
       <meta
          property="og:description"
-         content="A self-hosted flashcard app where the scheduler decides what you study next: six study modes, an arcade for weak cards, and MCP for agents, on one Cloudflare Worker."
+         content="A flashcard app that remembers when to show you each card again. Six study modes, an arcade for tough cards, and an AI assistant that quizzes you on any topic, self-hosted on one Cloudflare Worker."
       />
       <meta
          property="og:url"
@@ -139,7 +139,7 @@
             class="l-header__nav"
             aria-label="Sections"
          >
-            <a href="#loop">The loop</a>
+            <a href="#loop">How it works</a>
             <a href="#modes">Modes</a>
             <a href="#arcade">Arcade</a>
             <a href="#agent">Assistant</a>
@@ -344,15 +344,16 @@
                      Flashcards that know what you are <em>about to forget</em>.
                   </h1>
                   <p class="l-hero__lede">
-                     Every flashcard app hands you a deck. This one decides which card you see next.
-                     Answer the card on the right, say how it felt, and watch the due date move: you
-                     bring the cards, Takhtabush keeps the schedule.
+                     Every flashcard app gives you a deck. Takhtabush decides which card to show you
+                     next. Try the demo: answer the card, rate how well you knew it, and watch its
+                     next review date move. You bring the cards; Takhtabush remembers when to bring
+                     them back.
                   </p>
                   <div class="l-hero__actions">
                      <a
                         class="l-btn l-btn--primary"
                         href="#demo"
-                        >Play with the scheduler</a
+                        >Try the card demo</a
                      >
                      <a
                         class="l-btn l-btn--ghost"
@@ -366,14 +367,14 @@
                   class="l-demo"
                   id="demo"
                   data-demo
-                  aria-label="Live scheduler demo"
+                  aria-label="Flashcard demo"
                >
                   <div class="l-demo__bar">
                      <span
                         class="l-demo__dot"
                         aria-hidden="true"
                      ></span>
-                     <b>roman-daily-life</b>
+                     <b>Roman Daily Life</b>
                      <span>· 10 cards</span>
                      <span class="l-demo__pill"><span data-demo-due-count>5</span> due</span>
                   </div>
@@ -423,7 +424,7 @@
                         class="l-demo__grades"
                         data-demo-grades
                         role="group"
-                        aria-label="Grade your answer"
+                        aria-label="Rate your answer"
                         tabindex="-1"
                      >
                         <button
@@ -477,7 +478,7 @@
                         aria-live="polite"
                      >
                         <span class="l-demo__hint"
-                           >Reveal the card, then grade it. Its next date lands here.</span
+                           >Reveal the card, then rate it. Its next review date lands here.</span
                         >
                      </div>
                      <div class="l-forecast">
@@ -504,7 +505,7 @@
                      </div>
                   </div>
                   <div class="l-demo__foot">
-                     <span>scheduler v2 · packages/shared</span>
+                     <span>scheduler v2 · the same code the app runs</span>
                   </div>
                </aside>
             </div>
@@ -670,9 +671,9 @@
                <div class="l-section__head">
                   <h2>What just happened to that card?</h2>
                   <p>
-                     Nothing vanished into a streak counter. Your grade moved two things: when the
-                     card comes back, and an <strong>ease factor</strong> that sets how fast future
-                     gaps grow.
+                     The app just worked out when you will see that card again. Your answer moved
+                     two things: the next date, and an <strong>ease factor</strong> that sets how
+                     fast the gaps between reviews grow.
                   </p>
                </div>
 
@@ -680,11 +681,11 @@
                   <div class="l-loop__copy">
                      <p>
                         A card you keep rating Easy drifts from a day to a week to a month. One you
-                        fumble returns in ten minutes.
+                        get wrong comes back in ten minutes.
                      </p>
                      <p>
-                        Every answer is one line in an append-only review log, and the schedule is
-                        folded back out of that log.
+                        Every answer is saved, so your schedule can always be rebuilt from your
+                        history. You never have to remember when to review.
                      </p>
                   </div>
 
@@ -696,14 +697,14 @@
                         <thead>
                            <tr>
                               <th scope="col">Grade</th>
-                              <th scope="col">What it schedules</th>
-                              <th scope="col">Ease</th>
+                              <th scope="col">When it comes back</th>
+                              <th scope="col">Ease change</th>
                            </tr>
                         </thead>
                         <tbody>
                            <tr>
                               <td>Again</td>
-                              <td>Back in 10 minutes, repetitions reset</td>
+                              <td>Back in 10 minutes, progress resets</td>
                               <td>−0.20</td>
                            </tr>
                            <tr>
@@ -713,19 +714,19 @@
                            </tr>
                            <tr>
                               <td>Good</td>
-                              <td>1 day, then 6, then the last gap × ease</td>
+                              <td>1 day, then 6, then grows by your ease</td>
                               <td>unchanged</td>
                            </tr>
                            <tr>
                               <td>Easy</td>
-                              <td>3 days, then the last gap × ease × 1.3</td>
+                              <td>3 days, then grows faster</td>
                               <td>+0.15</td>
                            </tr>
                         </tbody>
                      </table>
                      <p class="l-ledger__foot">
-                        Deterministic and versioned: the same card, grade, and clock always land on
-                        the same next date.
+                        Predictable by design: the same card, answer, and day always give the same
+                        next date, and any change to the maths gets a new version.
                      </p>
                   </div>
                </div>
@@ -740,9 +741,9 @@
                <div class="l-section__head">
                   <h2>The same card, asked six ways.</h2>
                   <p>
-                     Spotting an answer is easier than producing it. The launcher only offers modes
-                     the deck can support, and every mode ends in the same four grades, so mixing
-                     methods never splits a card’s history.
+                     Recognising an answer is easier than recalling it. Mix the six study modes
+                     however you like: they all update the same card history, and the app only
+                     offers modes your cards can handle.
                   </p>
                </div>
 
@@ -758,33 +759,35 @@
                      <tbody>
                         <tr>
                            <td>Flashcards</td>
-                           <td>A front, an answer in your head, then a reveal and a self-grade.</td>
-                           <td>Recall, honestly rated</td>
+                           <td>Read the prompt, answer in your head, reveal, and rate yourself.</td>
+                           <td>Remembering without clues</td>
                         </tr>
                         <tr>
                            <td>Multiple choice</td>
-                           <td>Four options, and the wrong ones are drawn from your own deck.</td>
-                           <td>Recognition under pressure</td>
+                           <td>
+                              Pick from a set of options; the wrong answers come from your own deck.
+                           </td>
+                           <td>Spotting the answer quickly</td>
                         </tr>
                         <tr>
                            <td>Typed answer</td>
-                           <td>Write the answer; the app diffs it against the definition.</td>
-                           <td>Producing the answer, not spotting it</td>
+                           <td>Type the answer and the app checks it against your definition.</td>
+                           <td>Producing the answer from scratch</td>
                         </tr>
                         <tr>
                            <td>Fill in the blank</td>
-                           <td>A word is hidden inside the definition.</td>
-                           <td>Context and collocation</td>
+                           <td>A word is hidden in a sentence; you fill it in.</td>
+                           <td>Words in context</td>
                         </tr>
                         <tr>
                            <td>Matching</td>
-                           <td>Two columns of pairs, or pick from options.</td>
-                           <td>Association speed</td>
+                           <td>Match pairs in two columns, or pick a partner from options.</td>
+                           <td>Making connections fast</td>
                         </tr>
                         <tr>
                            <td>Mixed</td>
                            <td>The app picks a mode per card.</td>
-                           <td>Everything, without one mode gaming the grade</td>
+                           <td>A bit of everything, so no single mode skews your progress</td>
                         </tr>
                      </tbody>
                   </table>
@@ -800,8 +803,8 @@
                <div class="l-section__head">
                   <h2>And when it comes back as a boss.</h2>
                   <p>
-                     The arcade runs the same deck with a scoreboard. It is on by default, and
-                     Settings can hide it when you want quiet.
+                     When you want a little extra pressure, the arcade turns the same deck into a
+                     game. It is on by default and easy to hide in Settings.
                   </p>
                </div>
 
@@ -883,7 +886,7 @@
                               data-boss-log
                               aria-live="polite"
                            >
-                              A weak card blocks the path. Pick the right definition to chip its HP.
+                              A tough card blocks the path. Pick the right answer to chip its HP.
                            </p>
                            <div class="l-boss__actions">
                               <button
@@ -915,21 +918,21 @@
                         <article class="l-arcade__mode">
                            <h3>Survival</h3>
                            <p>
-                              Three lives, a queue, and a combo counter. Clear the queue before the
-                              hearts run out.
+                              Three lives, a combo counter, and a set of cards to clear. Misses cost
+                              a heart.
                            </p>
                         </article>
                         <article class="l-arcade__mode">
                            <h3>Boss fight</h3>
                            <p>
-                              Your weakest cards turn into enemies with 3–6 HP. Chip them down with
-                              correct answers.
+                              Your weakest cards become bosses with a few hit points. Answer
+                              correctly to wear them down.
                            </p>
                         </article>
                      </div>
                      <p class="l-pull">
-                        Every hit and miss is an ordinary review.
-                        <span>A fun ten minutes still moves tomorrow’s due pile.</span>
+                        Every hit and miss still counts as a normal review.
+                        <span>A fun ten minutes also keeps your real schedule up to date.</span>
                      </p>
                   </div>
                </div>
@@ -944,9 +947,9 @@
                <div class="l-section__head">
                   <h2>Quiz me on anything.</h2>
                   <p>
-                     Takhtabush speaks MCP. Connect ChatGPT, Claude, or Codex once, then ask in
-                     plain words: it can build a deck on the topic you are studying and quiz you on
-                     it in the chat.
+                     Connect Takhtabush to ChatGPT, Claude, or Codex once, then just ask. It can
+                     write a deck on whatever you are studying and quiz you on it without leaving
+                     the chat.
                   </p>
                </div>
 
@@ -955,18 +958,18 @@
                      <ul class="l-agent__points">
                         <li>
                            <b>Connect once.</b>
-                           ChatGPT adds the <code>/mcp</code> URL with OAuth; Claude, Codex, and
-                           scripts use an API key with the scopes you pick.
+                           ChatGPT connects with your Takhtabush sign-in. Claude, Codex, and scripts
+                           use an API key from the <code>/mcp</code> page.
                         </li>
                         <li>
                            <b>Ask for a deck on any topic.</b>
-                           The assistant writes cards into your account through the same API and
-                           limits as the app, so they show up in your decks right away.
+                           Say something like “Make me a deck on the Roman house.” New cards appear
+                           in your app straight away, ready to edit or study.
                         </li>
                         <li>
                            <b>Practice in the chat.</b>
-                           ChatGPT opens an interactive study card in the conversation, and every
-                           answer feeds the same scheduler.
+                           ChatGPT drops a study card right into the conversation. Every answer
+                           counts toward your normal review schedule.
                         </li>
                      </ul>
                      <div class="l-hero__actions">
@@ -996,8 +999,8 @@
                            choice.
                         </p>
                         <p class="l-chat__msg l-chat__msg--bot">
-                           Created <b>Roman Daily Life</b> with 12 cards. Starting a multiple-choice
-                           session now.
+                           Done: <b>Roman Daily Life</b>, 12 cards. Starting a multiple-choice quiz
+                           now.
                         </p>
                         <div class="l-chat__widget">
                            <div class="l-chat__widget-top">
@@ -1026,20 +1029,20 @@
          >
             <div class="l-wrap">
                <div class="l-section__head">
-                  <h2>Yours, down to the database.</h2>
+                  <h2>Yours, all the way down.</h2>
                   <p>
-                     One Cloudflare Worker serves the app, the API, your images, the media proxy,
-                     and the nightly cleanup.
+                     Everything lives in one small Cloudflare Worker that you control: the app, your
+                     cards, your images, and the nightly tidy-up.
                   </p>
                </div>
 
                <div class="l-owns">
                   <div class="l-owns__copy">
                      <p>
-                        Sign in with an email link; the first account becomes the owner, and uploads
-                        sit behind an authenticated proxy.
+                        Sign in with a link sent to your email. The first account becomes the owner,
+                        and only you can open your uploads.
                      </p>
-                     <p>No analytics vendor in the middle, no second service to pay for.</p>
+                     <p>No analytics company in the middle, and no second service to pay for.</p>
                      <div
                         class="l-yours-art"
                         aria-hidden="true"
@@ -1050,11 +1053,20 @@
 
                   <dl class="l-specs">
                      <dt>Storage</dt>
-                     <dd>D1 for decks, cards, and review events. R2 for images and audio.</dd>
+                     <dd>
+                        Your decks, cards, and review history live in Cloudflare D1. Images and
+                        audio live in R2.
+                     </dd>
                      <dt>Sign-in</dt>
-                     <dd>A magic link or six-digit code by email, carried in HTTP-only cookies.</dd>
+                     <dd>
+                        A sign-in link or six-digit code sent by email. Sessions are kept in
+                        HTTP-only cookies.
+                     </dd>
                      <dt>Access</dt>
-                     <dd>Single tenant by default. Add an allowlist when you want company.</dd>
+                     <dd>
+                        Private to you by default. Add an allowlist when you want to invite a few
+                        people.
+                     </dd>
                      <dt>Imports</dt>
                      <dd>A browser extension clones a Quizlet set straight into a deck.</dd>
                   </dl>
@@ -1074,15 +1086,14 @@
                <div class="l-skins__grid">
                   <div class="l-skins__copy">
                      <p>
-                        The Clean / Arcade switch in the header is the same one the app ships under
-                        Settings → Preferences → Pixel UI. Pixel mode squares the corners, thickens
-                        borders to 2–3px, adds hard offset shadows and the 8bitcn block ring, and
-                        sets chrome labels in Press Start 2P while paragraphs stay in the sans
-                        stack.
+                        The Clean / Arcade switch in the header is the same one in the app under
+                        Settings → Preferences → Pixel UI. Arcade mode gives buttons and panels
+                        square corners, chunky borders, offset shadows, and pixel lettering, while
+                        longer text stays in the regular font.
                      </p>
                      <p>
-                        The arcade cabinet stays 8-bit either way. Your choice is remembered on the
-                        next visit.
+                        The arcade cabinet stays 8-bit either way, and your choice is remembered
+                        next time.
                      </p>
                   </div>
 
@@ -1160,8 +1171,8 @@
                <div class="l-section__head">
                   <h2>Inside the app.</h2>
                   <p>
-                     Three screens: what is due, the session itself, and where the weak cards are.
-                     Click a laptop to open the screenshot full size.
+                     A quick look at what is due, a study session, and the cards that need more
+                     practice. Click a laptop to see the screenshot full size.
                   </p>
                </div>
 
@@ -1173,7 +1184,7 @@
                      class="l-laptop"
                      type="button"
                      data-shot
-                     data-caption="Home. Today’s due pile, your streak, and the next session on one screen."
+                     data-caption="Home. What’s due today, your streak, and the next session in one place."
                      aria-label="Open the home screenshot full size"
                   >
                      <span class="l-laptop__device">
@@ -1198,7 +1209,7 @@
                      </span>
                      <span class="l-laptop__caption">
                         <b>Home</b>
-                        Today’s due pile, your streak, and the next session on one screen.
+                        What’s due today, your streak, and the next session in one place.
                      </span>
                   </button>
 
@@ -1206,7 +1217,7 @@
                      class="l-laptop"
                      type="button"
                      data-shot
-                     data-caption="Study. Reveal, grade, repeat. The card stays put until you have graded it."
+                     data-caption="Study. Reveal, answer, rate yourself. The card waits until you do."
                      aria-label="Open the study screenshot full size"
                   >
                      <span class="l-laptop__device">
@@ -1231,7 +1242,7 @@
                      </span>
                      <span class="l-laptop__caption">
                         <b>Study</b>
-                        Reveal, grade, repeat. The card stays put until you have graded it.
+                        Reveal, answer, rate yourself. The card waits until you do.
                      </span>
                   </button>
 
@@ -1239,7 +1250,7 @@
                      class="l-laptop"
                      type="button"
                      data-shot
-                     data-caption="Progress. Accuracy, a two-week forecast, and the cards costing you the most."
+                     data-caption="Progress. How accurate you are, what is coming up, and the cards tripping you up the most."
                      aria-label="Open the progress screenshot full size"
                   >
                      <span class="l-laptop__device">
@@ -1264,7 +1275,8 @@
                      </span>
                      <span class="l-laptop__caption">
                         <b>Progress</b>
-                        Accuracy, a two-week forecast, and the cards costing you the most.
+                        How accurate you are, what is coming up in the next two weeks, and the cards
+                        tripping you up the most.
                      </span>
                   </button>
                </div>
@@ -1279,8 +1291,8 @@
                <div class="l-section__head">
                   <h2>Clone it, migrate, run it.</h2>
                   <p>
-                     Local development needs Node 22 and pnpm. Deploying adds a Cloudflare account
-                     and one command.
+                     Run it on your own machine with Node 22 and pnpm. When you are ready to put it
+                     online, add a Cloudflare account and one command.
                   </p>
                </div>
 
@@ -1296,7 +1308,7 @@
                            copy
                         </button>
                      </div>
-                     <pre><code><span class="l-comment"># one lockfile, one Worker, real local D1 + R2</span>
+                     <pre><code><span class="l-comment"># one project, one Worker, with local D1 and R2</span>
 <span data-install-code>git clone https://github.com/calycode/takhtabush.git
 cd takhtabush
 
@@ -1308,17 +1320,17 @@ pnpm dev</span></code></pre>
                   <ol class="l-steps">
                      <li>
                         <b>Clone and install</b>
-                        The webapp, API, MCP handler, and shared contracts live in one pnpm
-                        workspace.
+                        Download the code and install the packages. The app, server, and shared code
+                        all live in one project.
                      </li>
                      <li>
                         <b>Create the local database</b>
-                        D1 migrations apply to throwaway local state, so you can break things
-                        freely.
+                        Set up a local database you can throw away. Feel free to experiment; you can
+                        reset it any time.
                      </li>
                      <li>
-                        <b>Run both halves</b>
-                        Vite serves the SPA on :5173; the unified Worker answers on :8787. The dev
+                        <b>Start the app</b>
+                        The app opens on localhost:5173 and the server answers on :8787. The dev
                         mailer prints your sign-in link and code.
                      </li>
                   </ol>
@@ -1336,8 +1348,8 @@ pnpm dev</span></code></pre>
                      <span class="l-path__eyebrow">For learners</span>
                      <h2 class="l-paths__title">Study your decks</h2>
                      <p>
-                        Build or import decks, pick a mode, and follow the due pile. No setup
-                        required.
+                        Make or import decks, pick how you want to be tested, and let the app tell
+                        you what to review today. No setup needed.
                      </p>
                      <span class="l-path__cta">Open the user guide →</span>
                   </a>
@@ -1348,8 +1360,8 @@ pnpm dev</span></code></pre>
                      <span class="l-path__eyebrow">For builders</span>
                      <h2 class="l-paths__title">Build and self-host</h2>
                      <p>
-                        Architecture, the scheduler, D1 and R2 setup, MCP internals, security, and a
-                        generated HTTP and tool reference.
+                        How it fits together, the scheduler, hosting and database setup, AI
+                        assistant tools, security, and the full API reference.
                      </p>
                      <span class="l-path__cta">Open the developer guide →</span>
                   </a>
@@ -1373,6 +1385,12 @@ pnpm dev</span></code></pre>
                   target="_blank"
                   rel="noopener noreferrer"
                   >8bitcn/ui</a
+               >. Server illustration from
+               <a
+                  href="https://undraw.co/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >unDraw</a
                >.</span
             >
             <span

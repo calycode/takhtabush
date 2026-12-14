@@ -191,7 +191,7 @@ function initSchedulerDemo(): void {
    function showResultPlaceholder(): void {
       if (!els.result) return;
       els.result.innerHTML =
-         '<span class="l-demo__hint">Reveal the card, then grade it. Its next date lands here.</span>';
+         '<span class="l-demo__hint">Reveal the card, then rate it. Its next review date lands here.</span>';
    }
 
    /**
@@ -473,7 +473,7 @@ function initBossDemo(): void {
       locked = false;
       setOptionsEnabled(true);
       if (log) {
-         log.textContent = 'A weak card blocks the path. Pick the right definition to chip its HP.';
+         log.textContent = 'A tough card blocks the path. Pick the right answer to chip its HP.';
       }
       render();
    }

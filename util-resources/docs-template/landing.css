@@ -2466,3 +2466,9 @@ html:has(.l-lightbox[open]) {
       padding: 10px;
    }
 }
+
+@media (max-width: 520px) {
+   .l-demo__result {
+      min-height: 68px;
+   }
+}
