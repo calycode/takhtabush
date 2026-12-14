@@ -47,15 +47,18 @@ between `packages/webapp/components.json` and `packages/ui/components.json`.
 
 ## Docs and landing skins
 
-The static site in `util-resources/docs-template` carries the same
-`data-ui="standard" | "pixel"` switch, so the docs match the app you are
-reading about.
+The landing page and the docs share one foundation, `site.css`: the palette
+tokens, header, skin and theme switches, buttons, footer, focus ring, and pixel
+shell all come from there, so the two surfaces cannot drift apart. Both HTML
+templates link `site.css` first and then their own sheet (`landing.css` or
+`docs.css`).
 
-- `landing.css` styles the landing page. The pixel rules mirror `pixel.css` and
-  the 8bitcn-derived primitives in `packages/ui/src/arcade/bit-ui.tsx`; keep the
-  geometry in step when either changes.
-- `docs-pixel.css` is chrome-only: square panels, hard shadows, and pixel type on
-  nav, buttons, and section labels. Prose keeps the sans stack.
+- `landing.css` adds only the landing sections. The pixel geometry mirrors
+  `pixel.css` and the 8bitcn-derived primitives in
+  `packages/ui/src/arcade/bit-ui.tsx`; keep it in step when either changes.
+- `docs.css` adds the sidebar, search, prose, tables, pager, and mobile drawer
+  using the same tokens and pixel rules, so docs match the landing in both
+  skins and both themes.
 - `scripts/docs/prefs.ts` owns the theme and skin preference. It writes the same
   `takhtabush:ui-style` key as the web app so both surfaces agree on what
   "pixel" means.

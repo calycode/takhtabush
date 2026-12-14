@@ -145,7 +145,11 @@ function rewriteLinks(html: string, currentPath: string): string {
 
 function renderArticle(markdown: string, currentPath: string): string {
    const html = marked.parse(markdown, { gfm: true, breaks: false }) as string;
-   return rewriteLinks(addHeadingIds(html), currentPath);
+   // Wrap tables so they can carry the same framed card as the landing's tables.
+   const framed = html
+      .replace(/<table>/g, '<div class="d-table"><table>')
+      .replace(/<\/table>/g, '</table></div>');
+   return rewriteLinks(addHeadingIds(framed), currentPath);
 }
 
 function headingsOf(html: string): string[] {
@@ -184,8 +188,8 @@ function renderSidebar(manifest: Manifest, currentPath: string): string {
       parts.push(
          `<ul class="d-nav">${sorted
             .map((entry) => {
-               const active = entry.path === currentPath ? ' class="is-active"' : '';
-               return `<li class="d-nav__item"><div class="d-nav__row"><span class="d-nav__spacer" aria-hidden="true"></span><a class="d-nav__link"${active} href="${docsUrl(
+               const active = entry.path === currentPath ? ' is-active' : '';
+               return `<li class="d-nav__item"><div class="d-nav__row"><span class="d-nav__spacer" aria-hidden="true"></span><a class="d-nav__link${active}" href="${docsUrl(
                   entry.path,
                )}">${escapeHtml(entry.title)}</a></div></li>`;
             })
@@ -257,7 +261,7 @@ async function main(): Promise<void> {
    };
 
    cpSync(path.join(DOCS, '_media'), path.join(OUT, 'assets', 'media'), { recursive: true });
-   for (const sheet of ['docs.css', 'docs-pixel.css', 'landing.css']) {
+   for (const sheet of ['site.css', 'docs.css', 'landing.css']) {
       cpSync(path.join(TEMPLATE, sheet), path.join(OUT, 'assets', sheet));
    }
    for (const file of ['SPEC.md', 'CONTRIBUTING.md', 'SECURITY.md', 'LICENSE']) {
@@ -363,15 +367,14 @@ async function main(): Promise<void> {
    );
    write(
       '404.html',
-      `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">` +
+      `<!DOCTYPE html><html lang="en" data-theme="dark" data-ui="standard"><head><meta charset="utf-8">` +
          `<meta name="viewport" content="width=device-width, initial-scale=1">` +
-         `<meta name="color-scheme" content="light dark">` +
-         `<title>Page not found — Takhtabush docs</title>` +
-         `<link rel="stylesheet" href="${BASE}/assets/docs.css"></head>` +
-         `<body><main style="max-width:40rem;margin:12vh auto;padding:0 1.5rem;font-family:system-ui,sans-serif">` +
-         `<h1>Page not found</h1><p>That page does not exist in the Takhtabush docs.</p>` +
-         `<p><a href="${BASE}/docs/">Browse the documentation</a> or ` +
-         `<a href="${BASE}/">go to the landing page</a>.</p>` +
+         `<title>Page not found · Takhtabush docs</title>` +
+         `<link rel="stylesheet" href="${BASE}/assets/site.css">` +
+         `<style>main{max-width:40rem;margin:14vh auto;padding:0 1.5rem}h1{font-size:2rem;letter-spacing:-.02em;line-height:1.15;margin:0 0 .5rem}p{color:var(--l-fg-muted)}.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:1.5rem}</style></head>` +
+         `<body class="l-body"><main><h1>Page not found</h1><p>That page does not exist in the Takhtabush docs.</p>` +
+         `<div class="actions"><a class="l-btn l-btn--primary" href="${BASE}/docs/">Browse the documentation</a>` +
+         `<a class="l-btn l-btn--ghost" href="${BASE}/">Go to the landing page</a></div>` +
          `</main></body></html>`,
    );
 
