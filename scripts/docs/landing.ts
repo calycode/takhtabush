@@ -483,8 +483,72 @@ export function initLandingCopy(): void {
    });
 }
 
+function initGallery(): void {
+   const gallery = document.querySelector<HTMLElement>('[data-gallery]');
+   const dialog = document.querySelector<HTMLDialogElement>('[data-lightbox]');
+   if (!gallery || !dialog) return;
+
+   const shots = Array.from(gallery.querySelectorAll<HTMLButtonElement>('[data-shot]'));
+   const image = dialog.querySelector<HTMLImageElement>('[data-lightbox-img]');
+   const caption = dialog.querySelector<HTMLElement>('[data-lightbox-caption]');
+   const counter = dialog.querySelector<HTMLElement>('[data-lightbox-count]');
+   const closeButton = dialog.querySelector<HTMLButtonElement>('[data-lightbox-close]');
+   let current = 0;
+
+   function show(index: number): void {
+      current = (index + shots.length) % shots.length;
+      const trigger = shots[current];
+      const source = trigger?.querySelector('img');
+      if (image && source) {
+         image.src = source.currentSrc || source.src;
+         image.alt = source.alt;
+      }
+      if (caption && trigger) caption.textContent = trigger.dataset.caption ?? '';
+      if (counter) counter.textContent = `${current + 1} / ${shots.length}`;
+   }
+
+   function open(index: number): void {
+      show(index);
+      if (typeof dialog.showModal === 'function') {
+         dialog.showModal();
+      } else {
+         dialog.setAttribute('open', '');
+      }
+      closeButton?.focus({ preventScroll: true });
+   }
+
+   function close(): void {
+      if (typeof dialog.close === 'function') {
+         dialog.close();
+      } else {
+         dialog.removeAttribute('open');
+      }
+   }
+
+   shots.forEach((shot, index) => shot.addEventListener('click', () => open(index)));
+   closeButton?.addEventListener('click', close);
+   dialog.querySelector('[data-lightbox-prev]')?.addEventListener('click', () => show(current - 1));
+   dialog.querySelector('[data-lightbox-next]')?.addEventListener('click', () => show(current + 1));
+
+   // A click on the dialog element itself lands on the backdrop or the page padding.
+   dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) close();
+   });
+
+   dialog.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') {
+         event.preventDefault();
+         show(current - 1);
+      } else if (event.key === 'ArrowRight') {
+         event.preventDefault();
+         show(current + 1);
+      }
+   });
+}
+
 export function initLanding(): void {
    initSchedulerDemo();
    initBossDemo();
+   initGallery();
    initLandingCopy();
 }

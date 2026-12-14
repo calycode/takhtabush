@@ -31,6 +31,9 @@ export function applyTheme(theme: string): void {
    document.querySelectorAll<HTMLElement>('[data-theme-icon]').forEach((el) => {
       el.textContent = theme === 'light' ? '☀' : '☾';
    });
+   document.querySelectorAll<HTMLElement>('[data-theme-value]').forEach((btn) => {
+      btn.setAttribute('aria-pressed', btn.dataset.themeValue === theme ? 'true' : 'false');
+   });
 }
 
 export function initTheme(): void {
@@ -39,6 +42,14 @@ export function initTheme(): void {
    document.querySelectorAll<HTMLElement>('[data-theme-toggle]').forEach((btn) => {
       btn.addEventListener('click', () => {
          const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+         applyTheme(next);
+         write(THEME_KEY, next);
+      });
+   });
+
+   document.querySelectorAll<HTMLElement>('[data-theme-value]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+         const next = btn.dataset.themeValue === 'light' ? 'light' : 'dark';
          applyTheme(next);
          write(THEME_KEY, next);
       });

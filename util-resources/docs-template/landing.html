@@ -147,14 +147,30 @@
                   Arcade
                </button>
             </div>
-            <button
-               class="l-iconbtn"
-               type="button"
-               data-theme-toggle
-               aria-label="Toggle color theme"
+            <div
+               class="l-skin l-skin--icons"
+               role="group"
+               aria-label="Color theme"
             >
-               <span data-theme-icon>☾</span>
-            </button>
+               <button
+                  type="button"
+                  data-theme-value="light"
+                  aria-pressed="false"
+                  aria-label="Light theme"
+                  title="Light theme"
+               >
+                  <span aria-hidden="true">☀</span>
+               </button>
+               <button
+                  type="button"
+                  data-theme-value="dark"
+                  aria-pressed="true"
+                  aria-label="Dark theme"
+                  title="Dark theme"
+               >
+                  <span aria-hidden="true">☾</span>
+               </button>
+            </div>
          </div>
       </header>
 
@@ -724,40 +740,85 @@
                   <h2>Inside the app.</h2>
                   <p>
                      Three screens: what is due, the session itself, and where the weak cards are.
+                     Click a laptop to open the screenshot full size.
                   </p>
                </div>
 
-               <div class="l-shots">
-                  <figure class="l-shot">
-                     <img
-                        src="%%BASE%%/assets/media/screenshots/dashboard.png"
-                        alt="Takhtabush home screen with due counts, streak, and deck list"
-                        loading="lazy"
-                     />
-                     <figcaption>
-                        Home. Today’s due pile, your streak, and the next session on one screen.
-                     </figcaption>
-                  </figure>
-                  <figure class="l-shot">
-                     <img
-                        src="%%BASE%%/assets/media/screenshots/study.png"
-                        alt="A flashcard session with the answer revealed"
-                        loading="lazy"
-                     />
-                     <figcaption>
-                        Study. Reveal, grade, repeat. The card stays put until you have graded it.
-                     </figcaption>
-                  </figure>
-                  <figure class="l-shot">
-                     <img
-                        src="%%BASE%%/assets/media/screenshots/stats.png"
-                        alt="Statistics page with accuracy, due forecast, and weakest cards"
-                        loading="lazy"
-                     />
-                     <figcaption>
-                        Progress. Accuracy, a two-week forecast, and the cards costing you the most.
-                     </figcaption>
-                  </figure>
+               <div
+                  class="l-gallery"
+                  data-gallery
+               >
+                  <button
+                     class="l-laptop"
+                     type="button"
+                     data-shot
+                     data-caption="Home. Today’s due pile, your streak, and the next session on one screen."
+                     aria-label="Open the home screenshot full size"
+                  >
+                     <span class="l-laptop__screen">
+                        <img
+                           src="%%BASE%%/assets/media/screenshots/dashboard.png"
+                           alt="Takhtabush home screen with due counts, streak, and deck list"
+                           loading="lazy"
+                        />
+                     </span>
+                     <span
+                        class="l-laptop__base"
+                        aria-hidden="true"
+                     ></span>
+                     <span class="l-laptop__caption">
+                        <b>Home</b>
+                        Today’s due pile, your streak, and the next session on one screen.
+                     </span>
+                  </button>
+
+                  <button
+                     class="l-laptop"
+                     type="button"
+                     data-shot
+                     data-caption="Study. Reveal, grade, repeat. The card stays put until you have graded it."
+                     aria-label="Open the study screenshot full size"
+                  >
+                     <span class="l-laptop__screen">
+                        <img
+                           src="%%BASE%%/assets/media/screenshots/study.png"
+                           alt="A flashcard session with the answer revealed"
+                           loading="lazy"
+                        />
+                     </span>
+                     <span
+                        class="l-laptop__base"
+                        aria-hidden="true"
+                     ></span>
+                     <span class="l-laptop__caption">
+                        <b>Study</b>
+                        Reveal, grade, repeat. The card stays put until you have graded it.
+                     </span>
+                  </button>
+
+                  <button
+                     class="l-laptop"
+                     type="button"
+                     data-shot
+                     data-caption="Progress. Accuracy, a two-week forecast, and the cards costing you the most."
+                     aria-label="Open the progress screenshot full size"
+                  >
+                     <span class="l-laptop__screen">
+                        <img
+                           src="%%BASE%%/assets/media/screenshots/stats.png"
+                           alt="Statistics page with accuracy, due forecast, and weakest cards"
+                           loading="lazy"
+                        />
+                     </span>
+                     <span
+                        class="l-laptop__base"
+                        aria-hidden="true"
+                     ></span>
+                     <span class="l-laptop__caption">
+                        <b>Progress</b>
+                        Accuracy, a two-week forecast, and the cards costing you the most.
+                     </span>
+                  </button>
                </div>
             </div>
          </section>
@@ -890,6 +951,56 @@ pnpm dev</span></code></pre>
             >
          </div>
       </footer>
+
+      <dialog
+         class="l-lightbox"
+         data-lightbox
+         aria-label="Screenshot preview"
+      >
+         <div class="l-lightbox__frame">
+            <img
+               class="l-lightbox__img"
+               data-lightbox-img
+               alt=""
+            />
+            <div class="l-lightbox__bar">
+               <p
+                  class="l-lightbox__caption"
+                  data-lightbox-caption
+               ></p>
+               <div class="l-lightbox__nav">
+                  <button
+                     class="l-lb-btn"
+                     type="button"
+                     data-lightbox-prev
+                     aria-label="Previous screenshot"
+                  >
+                     ←
+                  </button>
+                  <span
+                     class="l-lightbox__count"
+                     data-lightbox-count
+                     >1 / 3</span
+                  >
+                  <button
+                     class="l-lb-btn"
+                     type="button"
+                     data-lightbox-next
+                     aria-label="Next screenshot"
+                  >
+                     →
+                  </button>
+                  <button
+                     class="l-lb-btn l-lb-btn--close"
+                     type="button"
+                     data-lightbox-close
+                  >
+                     Close <kbd>Esc</kbd>
+                  </button>
+               </div>
+            </div>
+         </div>
+      </dialog>
 
       <script
          src="%%BASE%%/assets/docs.js"
