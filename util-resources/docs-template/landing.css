@@ -138,14 +138,6 @@
    opacity: 0.5;
 }
 
-.l-art--yours svg {
-   bottom: -14%;
-   left: -5%;
-   width: min(760px, 68%);
-   height: auto;
-   opacity: 0.55;
-}
-
 [data-ui='pixel'] .l-art {
    opacity: 0.85;
 }
@@ -920,6 +912,19 @@
 .l-loop__copy strong {
    color: var(--l-fg);
    font-weight: 600;
+}
+
+/* Adapted from unDraw's "Server cluster" illustration (see art/server-cluster.svg). */
+.l-yours-art {
+   margin-top: 24px;
+   color: var(--l-accent-bg);
+}
+
+.l-yours-art svg {
+   display: block;
+   width: min(480px, 100%);
+   height: auto;
+   opacity: 0.86;
 }
 
 .l-ledger {

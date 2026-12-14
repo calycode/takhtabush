@@ -362,6 +362,7 @@ async function main(): Promise<void> {
    const manifest = JSON.parse(readFileSync(path.join(DOCS, 'manifest.json'), 'utf8')) as Manifest;
    const shell = readFileSync(path.join(TEMPLATE, 'shell.html'), 'utf8');
    const landing = readFileSync(path.join(TEMPLATE, 'landing.html'), 'utf8');
+   const yoursArt = readFileSync(path.join(TEMPLATE, 'art', 'server-cluster.svg'), 'utf8').trim();
    const pkg = JSON.parse(readFileSync(path.join(ROOT, 'package.json'), 'utf8')) as {
       version: string;
    };
@@ -465,6 +466,7 @@ async function main(): Promise<void> {
          OG_IMAGE,
          VERSION: pkg.version,
          GENERATED_AT: new Date(manifest.generatedAt).toISOString().slice(0, 10),
+         YOURS_ART: yoursArt,
       }),
    );
 
