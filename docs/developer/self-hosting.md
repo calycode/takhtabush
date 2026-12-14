@@ -137,20 +137,20 @@ Finally open `/setup` and create the owner.
 
 Production vars live in `wrangler.jsonc`:
 
-- `APP_URL` — empty means “use the request origin”. Set it to pin a custom
+- `APP_URL`: empty means “use the request origin”. Set it to pin a custom
   domain.
-- `ENVIRONMENT` — must remain `production`.
-- `EMAIL_FROM` — empty until a sender domain is onboarded.
-- `OWNER_EMAIL` — optional; pins the owner address.
-- `ALLOWED_EMAILS` — optional comma-separated allowlist.
-- `AI_GATEWAY_URL`, `CLEF_MODEL` — optional Clef settings.
+- `ENVIRONMENT`: must remain `production`.
+- `EMAIL_FROM`: empty until a sender domain is onboarded.
+- `OWNER_EMAIL`: optional; pins the owner address.
+- `ALLOWED_EMAILS`: optional comma-separated allowlist.
+- `AI_GATEWAY_URL`, `CLEF_MODEL`: optional Clef settings.
 
 Secrets:
 
-- `SESSION_SECRET` — required.
-- `SETUP_TOKEN` — required for `/setup` and owner recovery.
-- `OWNER_INVITE_TOKEN` - optional extra sign-in gate.
-- `AI_GATEWAY_TOKEN` — optional.
+- `SESSION_SECRET`: required.
+- `SETUP_TOKEN`: required for `/setup` and owner recovery.
+- `OWNER_INVITE_TOKEN`: optional extra sign-in gate.
+- `AI_GATEWAY_TOKEN`: optional.
 
 `.dev.vars.example` is the Appflare/Cloudflare install form’s secret list. It is
 not the local development config; `wrangler.dev.jsonc` has local defaults.
@@ -182,7 +182,7 @@ It is rate limited per IP and disabled when `SETUP_TOKEN` is unset.
 ## Email
 
 Cloudflare Email Service needs an onboarded sender domain before sign-in emails
-can be delivered. Until then, `/setup` and `/setup` recovery work without email.
+can be delivered. Until then, `/setup` and owner recovery work without email.
 After onboarding a domain, set `EMAIL_FROM` in the app settings and redeploy or
 save the settings.
 

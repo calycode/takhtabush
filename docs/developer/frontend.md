@@ -1,4 +1,4 @@
-# Preact + shadcn (Base UI) + Tailwind v4
+# Frontend stack
 
 There are **two independent resolution systems** for the React→Preact aliasing,
 and both must be configured.
@@ -38,6 +38,6 @@ and mirror `paths` for `react` / `react-dom`. `skipLibCheck: true` is mandatory.
 ## Compatibility gate (D12)
 
 Verify in the running app that `Dialog`, `DropdownMenu`, `Select`, `Popover`,
-and `Tabs` open, close, and position correctly under `preact/compat`. Simple
-primitives here use native elements to guarantee behaviour; only Button, Card,
-and Dialog use Base UI.
+and `Tabs` open, close, and position correctly under `preact/compat`. To
+guarantee behaviour, simple primitives here use native elements; only Button,
+Card, and Dialog use Base UI.

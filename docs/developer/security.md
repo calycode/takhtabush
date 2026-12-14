@@ -16,7 +16,7 @@ the private advisory link in [`SECURITY.md`](../../SECURITY.md), not a public is
   `SameSite=Lax` and `Secure` when the request is HTTPS.
 - Browser mutations use a double-submit CSRF token: a readable `csrf` cookie
   plus the `x-csrf-token` header. Bearer requests are exempt.
-- Sessions are first-class: list them, revoke one, or revoke all from settings.
+- Settings list your sessions and let you revoke one or all of them.
 - Auth routes are rate limited in D1 with a `Retry-After` response. Code
   verification is limited per IP and per email.
 

@@ -46,10 +46,18 @@ export const DOC_ENTRIES: DocEntry[] = [
    },
    {
       section: 'User guide',
+      path: 'user/ai-assistant',
+      title: 'Study with an AI assistant',
+      file: 'user/ai-assistant.md',
+      order: 12,
+      segments: ['user', 'ai-assistant'],
+   },
+   {
+      section: 'User guide',
       path: 'user/decks-and-cards',
       title: 'Decks and cards',
       file: 'user/decks-and-cards.md',
-      order: 12,
+      order: 13,
       segments: ['user', 'decks-and-cards'],
    },
    {
@@ -57,7 +65,7 @@ export const DOC_ENTRIES: DocEntry[] = [
       path: 'user/studying',
       title: 'Studying',
       file: 'user/studying.md',
-      order: 13,
+      order: 14,
       segments: ['user', 'studying'],
    },
    {
@@ -65,15 +73,15 @@ export const DOC_ENTRIES: DocEntry[] = [
       path: 'user/progress',
       title: 'Progress',
       file: 'user/progress.md',
-      order: 14,
+      order: 15,
       segments: ['user', 'progress'],
    },
    {
       section: 'User guide',
       path: 'user/import-export',
-      title: 'Import and export',
+      title: 'Import, export, and the Chrome extension',
       file: 'user/import-export.md',
-      order: 15,
+      order: 16,
       segments: ['user', 'import-export'],
    },
    {
@@ -81,16 +89,8 @@ export const DOC_ENTRIES: DocEntry[] = [
       path: 'user/account',
       title: 'Account and sessions',
       file: 'user/account.md',
-      order: 16,
-      segments: ['user', 'account'],
-   },
-   {
-      section: 'User guide',
-      path: 'user/ai-assistant',
-      title: 'Use an AI assistant',
-      file: 'user/ai-assistant.md',
       order: 17,
-      segments: ['user', 'ai-assistant'],
+      segments: ['user', 'account'],
    },
    {
       section: 'User guide',
@@ -231,11 +231,6 @@ export const DOC_LINKS: DocLink[] = [
       section: 'Project',
       title: 'GitHub',
       href: 'https://github.com/calycode/takhtabush',
-   },
-   {
-      section: 'Project',
-      title: 'Design specification',
-      href: 'https://github.com/calycode/takhtabush/blob/main/SPEC.md',
    },
    {
       section: 'Project',

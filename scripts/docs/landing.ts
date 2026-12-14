@@ -622,7 +622,8 @@ const REVEAL_SELECTOR = [
    '.l-gallery',
    '.l-install',
    '.l-steps',
-   '.l-skins__toggle',
+   '.l-agent__copy',
+   '.l-chat',
    '.l-paths > *',
 ].join(',');
 

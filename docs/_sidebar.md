@@ -2,12 +2,12 @@
 - **User guide**
    - [User guide](user/README.md)
    - [Getting started](user/getting-started.md)
+   - [Study with an AI assistant](user/ai-assistant.md)
    - [Decks and cards](user/decks-and-cards.md)
    - [Studying](user/studying.md)
    - [Progress](user/progress.md)
-   - [Import and export](user/import-export.md)
+   - [Import, export, and the Chrome extension](user/import-export.md)
    - [Account and sessions](user/account.md)
-   - [Use an AI assistant](user/ai-assistant.md)
    - [FAQ](user/faq.md)
 - **Developer guide**
    - [Developer guide](developer/README.md)
@@ -17,7 +17,7 @@
    - [Security](developer/security.md)
    - [MCP internals](developer/mcp.md)
    - [Scheduler](developer/scheduler.md)
-   - [Preact + shadcn (Base UI) + Tailwind v4](developer/frontend.md)
+   - [Frontend stack](developer/frontend.md)
    - [Theming](developer/theming.md)
    - [Clef and AI Gateway](developer/clef.md)
    - [Contributing](developer/contributing.md)
@@ -29,7 +29,6 @@
 
 - **Project**
    - [GitHub](https://github.com/calycode/takhtabush)
-   - [Design specification](https://github.com/calycode/takhtabush/blob/main/SPEC.md)
    - [Contributing](https://github.com/calycode/takhtabush/blob/main/CONTRIBUTING.md)
    - [Security policy](https://github.com/calycode/takhtabush/blob/main/SECURITY.md)
    - [MIT license](https://github.com/calycode/takhtabush/blob/main/LICENSE)

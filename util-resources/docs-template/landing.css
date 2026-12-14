@@ -5,6 +5,8 @@
 
 /* ── Type helpers ──────────────────────────────────────────────────── */
 .l-wrap {
+   position: relative;
+   z-index: 1;
    width: min(1140px, 100% - 40px);
    margin-inline: auto;
 }
@@ -13,6 +15,7 @@
 .l-hero__grid > *,
 .l-loop > *,
 .l-owns > *,
+.l-agent > *,
 .l-arcade__grid > *,
 .l-skins__grid > *,
 .l-install__grid > * {
@@ -20,12 +23,13 @@
 }
 
 .l-section {
-   padding: clamp(60px, 8.5vw, 112px) 0;
+   position: relative;
+   padding: clamp(46px, 5.8vw, 80px) 0;
 }
 
 .l-section__head {
    max-width: 640px;
-   margin-bottom: clamp(28px, 4vw, 44px);
+   margin-bottom: clamp(22px, 3vw, 36px);
 }
 
 .l-section__head h2 {
@@ -93,10 +97,63 @@
    mask: repeating-linear-gradient(90deg, #000 0 7px, #000 7px, transparent 7px, transparent 9px);
 }
 
+/* ── Background art ────────────────────────────────────────────────── */
+/* Decorative line art sits behind the content (z-index 0) and is clipped to
+   its section so the asymmetric columns have something to rest against. */
+.l-art {
+   position: absolute;
+   inset: 0;
+   z-index: 0;
+   overflow: hidden;
+   pointer-events: none;
+   color: var(--l-fg-faint);
+}
+
+.l-art svg {
+   position: absolute;
+   display: block;
+}
+
+.l-art .l-art-accent {
+   color: var(--l-accent);
+}
+
+.l-art text {
+   font-family: var(--l-mono);
+}
+
+.l-art--hero svg {
+   top: -14%;
+   right: -7%;
+   width: min(1200px, 88vw);
+   height: auto;
+   opacity: 0.5;
+}
+
+.l-art--loop svg {
+   right: -6%;
+   bottom: -24%;
+   width: min(1180px, 94%);
+   height: auto;
+   opacity: 0.5;
+}
+
+.l-art--yours svg {
+   bottom: -14%;
+   left: -5%;
+   width: min(760px, 68%);
+   height: auto;
+   opacity: 0.55;
+}
+
+[data-ui='pixel'] .l-art {
+   opacity: 0.85;
+}
+
 /* ── Hero ──────────────────────────────────────────────────────────── */
 .l-hero {
    position: relative;
-   padding: clamp(40px, 6vw, 76px) 0 clamp(44px, 6vw, 76px);
+   padding: clamp(34px, 5vw, 66px) 0 clamp(36px, 5vw, 68px);
 }
 
 .l-hero__grid {
@@ -573,7 +630,279 @@
    display: grid;
    grid-template-columns: 1.02fr 0.98fr;
    gap: clamp(24px, 4vw, 56px);
-   align-items: start;
+   align-items: center;
+}
+
+/* ── AI assistant ──────────────────────────────────────────────────── */
+.l-agent {
+   display: grid;
+   grid-template-columns: 0.92fr 1.08fr;
+   gap: clamp(24px, 4vw, 56px);
+   align-items: center;
+}
+
+.l-agent__points {
+   display: flex;
+   flex-direction: column;
+   gap: 16px;
+   margin: 0 0 24px;
+   padding: 0;
+   list-style: none;
+   counter-reset: agent;
+}
+
+.l-agent__points li {
+   position: relative;
+   padding-left: 42px;
+   color: var(--l-fg-muted);
+   font-size: 1rem;
+   counter-increment: agent;
+}
+
+.l-agent__points li::before {
+   content: counter(agent);
+   position: absolute;
+   top: 1px;
+   left: 0;
+   display: grid;
+   place-items: center;
+   width: 28px;
+   height: 28px;
+   border: 1px solid var(--l-border-strong);
+   border-radius: var(--l-radius-sm);
+   background: var(--l-elev);
+   color: var(--l-accent);
+   font-family: var(--l-mono);
+   font-size: 0.74rem;
+   font-weight: 600;
+}
+
+.l-agent__points b {
+   color: var(--l-fg);
+}
+
+.l-agent__points code {
+   padding: 0.08em 0.35em;
+   border: 1px solid var(--l-border);
+   border-radius: 5px;
+   background: var(--l-elev-2);
+   color: var(--l-fg);
+   font-family: var(--l-mono);
+   font-size: 0.86em;
+}
+
+.l-chat {
+   margin: 0;
+   border: 1px solid var(--l-border-strong);
+   border-radius: calc(var(--l-radius) + 4px);
+   background: var(--l-elev);
+   box-shadow: var(--l-shadow);
+   overflow: hidden;
+}
+
+.l-chat__bar {
+   display: flex;
+   align-items: center;
+   gap: 8px;
+   padding: 11px 16px;
+   border-bottom: 1px solid var(--l-border);
+   background: var(--l-elev-2);
+   font-family: var(--l-mono);
+   font-size: 0.68rem;
+   letter-spacing: 0.04em;
+   text-transform: uppercase;
+   color: var(--l-fg-faint);
+}
+
+.l-chat__dot {
+   flex: none;
+   width: 8px;
+   height: 8px;
+   border-radius: 50%;
+   background: var(--l-accent-bg);
+}
+
+.l-chat__tag {
+   margin-left: auto;
+   padding: 2px 8px;
+   border: 1px solid color-mix(in srgb, var(--l-accent) 45%, transparent);
+   border-radius: 999px;
+   color: var(--l-accent);
+   font-size: 0.62rem;
+   white-space: nowrap;
+}
+
+.l-chat__body {
+   display: flex;
+   flex-direction: column;
+   gap: 12px;
+   padding: 18px;
+}
+
+.l-chat__msg {
+   max-width: 88%;
+   margin: 0;
+   padding: 10px 14px;
+   border-radius: 14px;
+   font-size: 0.92rem;
+   line-height: 1.5;
+}
+
+.l-chat__msg--user {
+   align-self: flex-end;
+   border-bottom-right-radius: 4px;
+   background: var(--l-accent-bg);
+   color: var(--l-accent-ink);
+   font-weight: 600;
+}
+
+.l-chat__msg--bot {
+   align-self: flex-start;
+   border: 1px solid var(--l-border);
+   border-bottom-left-radius: 4px;
+   background: var(--l-bg-soft);
+   color: var(--l-fg-muted);
+}
+
+.l-chat__msg b {
+   color: var(--l-fg);
+}
+
+.l-chat__widget {
+   margin-top: 4px;
+   padding: 14px;
+   border: 1px solid var(--l-border-strong);
+   border-radius: var(--l-radius);
+   background: var(--l-bg-soft);
+}
+
+.l-chat__widget-top {
+   display: flex;
+   justify-content: space-between;
+   gap: 10px;
+   margin-bottom: 8px;
+   font-family: var(--l-mono);
+   font-size: 0.66rem;
+   letter-spacing: 0.06em;
+   text-transform: uppercase;
+   color: var(--l-fg-faint);
+}
+
+.l-chat__q {
+   margin: 0 0 10px;
+   color: var(--l-fg);
+   font-size: 0.95rem;
+   font-weight: 600;
+}
+
+.l-chat__opts {
+   display: grid;
+   gap: 6px;
+}
+
+.l-chat__opt {
+   padding: 8px 11px;
+   border: 1px solid var(--l-border);
+   border-radius: 8px;
+   background: var(--l-elev);
+   color: var(--l-fg-muted);
+   font-size: 0.85rem;
+}
+
+.l-chat__opt.is-right {
+   border-color: var(--l-accent);
+   background: color-mix(in srgb, var(--l-accent-bg) 12%, transparent);
+   color: var(--l-accent);
+   font-weight: 600;
+}
+
+.l-chat__progress {
+   height: 6px;
+   margin-top: 12px;
+   border-radius: 999px;
+   background: color-mix(in srgb, var(--l-fg) 12%, transparent);
+   overflow: hidden;
+}
+
+.l-chat__progress span {
+   display: block;
+   width: 8.3%;
+   height: 100%;
+   border-radius: inherit;
+   background: var(--l-accent-bg);
+}
+
+[data-ui='pixel'] .l-agent__points li::before {
+   border: var(--l-edge) solid var(--l-ink);
+   border-radius: 0;
+   font-family: var(--l-pixel);
+   font-size: 0.5rem;
+}
+
+[data-ui='pixel'] .l-agent__points code {
+   border: var(--l-edge) solid var(--l-ink);
+   border-radius: 0;
+   background: var(--l-elev);
+}
+
+[data-ui='pixel'] .l-chat {
+   border: var(--l-heavy) solid var(--l-ink);
+   border-radius: 0;
+   box-shadow: var(--l-hard) var(--l-hard) 0 0 var(--l-shadow-ink);
+}
+
+[data-ui='pixel'] .l-chat__bar {
+   border-bottom: var(--l-edge) solid var(--l-ink);
+   font-family: var(--l-pixel);
+   font-size: 0.45rem;
+   line-height: 2;
+}
+
+[data-ui='pixel'] .l-chat__dot {
+   border-radius: 0;
+}
+
+[data-ui='pixel'] .l-chat__tag {
+   border-radius: 0;
+   font-family: var(--l-pixel);
+   font-size: 0.42rem;
+}
+
+[data-ui='pixel'] .l-chat__msg {
+   border-radius: 0;
+   font-family: var(--l-font);
+}
+
+[data-ui='pixel'] .l-chat__msg--user {
+   border: var(--l-edge) solid var(--l-ink);
+}
+
+[data-ui='pixel'] .l-chat__msg--bot {
+   border: var(--l-edge) solid var(--l-ink);
+}
+
+[data-ui='pixel'] .l-chat__widget {
+   border: var(--l-edge) solid var(--l-ink);
+   border-radius: 0;
+}
+
+[data-ui='pixel'] .l-chat__opt {
+   border: 1px solid var(--l-border-strong);
+   border-radius: 0;
+}
+
+[data-ui='pixel'] .l-chat__opt.is-right {
+   border: var(--l-edge) solid var(--l-accent);
+}
+
+[data-ui='pixel'] .l-chat__progress {
+   height: 10px;
+   border-radius: 0;
+   outline: var(--l-edge) solid var(--l-ink);
+}
+
+[data-ui='pixel'] .l-chat__progress span {
+   border-radius: 0;
 }
 
 .l-loop__copy p,
@@ -812,9 +1141,79 @@
    box-shadow: 0 40px 90px -40px rgba(0, 0, 0, 0.9);
 }
 
-@media (min-width: 900px) {
+/* Peeks into the app are allowed to lean a little and settle as you scroll.
+   Without a view() timeline (or on small screens) they keep the resting tilt. */
+@media (min-width: 1001px) {
+   .l-demo {
+      --peek-tilt: 1.6deg;
+      --peek-turn: -26deg;
+      --peek-from: 4deg;
+      --peek-x: 34px;
+      transform: rotate(var(--peek-tilt));
+   }
+
+   .l-ledger {
+      --peek-tilt: 0.9deg;
+      --peek-turn: 22deg;
+      --peek-from: 3deg;
+      --peek-x: -26px;
+      transform: rotate(var(--peek-tilt));
+   }
+
    .l-cabinet {
-      transform: rotate(-1.1deg);
+      --peek-tilt: -2deg;
+      --peek-turn: 30deg;
+      --peek-from: -6deg;
+      --peek-x: 40px;
+      transform: rotate(var(--peek-tilt));
+   }
+
+   .l-samples {
+      --peek-tilt: -1.1deg;
+      --peek-turn: -24deg;
+      --peek-from: -4deg;
+      --peek-x: -30px;
+      transform: rotate(var(--peek-tilt));
+   }
+}
+
+@supports (animation-timeline: view()) {
+   @media (prefers-reduced-motion: no-preference) and (min-width: 1001px) {
+      .l-demo,
+      .l-ledger,
+      .l-cabinet,
+      .l-samples {
+         animation: peek-settle linear both;
+         animation-timeline: view();
+         animation-range: entry 6% cover 46%;
+      }
+
+      .l-demo {
+         animation-range: entry 2% cover 44%;
+      }
+
+      .l-cabinet {
+         animation-range: entry 6% cover 48%;
+      }
+
+      .l-samples {
+         animation-range: entry 6% cover 48%;
+      }
+
+      .l-ledger {
+         animation-range: entry 8% cover 46%;
+      }
+   }
+}
+
+@keyframes peek-settle {
+   from {
+      transform: perspective(1200px) translate3d(var(--peek-x, 0px), 54px, -90px) rotateX(7deg)
+         rotateY(var(--peek-turn, 20deg)) rotate(var(--peek-from, 0deg)) scale(0.94);
+   }
+   to {
+      transform: perspective(1200px) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg)
+         rotate(var(--peek-tilt, 0deg)) scale(1);
    }
 }
 
@@ -1205,10 +1604,6 @@
    font-size: 0.9rem;
 }
 
-.l-skins__toggle {
-   margin-top: 22px;
-}
-
 /* ── Screenshot gallery ────────────────────────────────────────────── */
 .l-gallery {
    display: grid;
@@ -1396,43 +1791,50 @@
    font-weight: 400;
 }
 
-/* Scroll-linked turn: the outer laptops start angled in toward the middle and
-   rotate out to face the reader as the gallery scrolls into place. Browsers
-   without view() timelines just show the settled laptops. */
+/* Scroll-linked turn: the outer laptops start turned in toward the middle and
+   pushed close together, then swing out to face the reader and spread into
+   their places. Browsers without view() timelines show the settled row. */
 @supports (animation-timeline: view()) {
    @media (prefers-reduced-motion: no-preference) and (min-width: 1001px) {
       .l-laptop__device {
          animation: laptop-turn linear both;
          animation-timeline: view();
-         animation-range: entry 0% cover 48%;
+         animation-range: entry 0% cover 50%;
       }
 
       .l-laptop:nth-child(1) .l-laptop__device {
-         --turn: 32deg;
-         animation-range: entry 0% cover 42%;
+         --turn: 56deg;
+         --spread: 54px;
+         --roll: -5deg;
+         animation-range: entry 0% cover 46%;
       }
 
       .l-laptop:nth-child(2) .l-laptop__device {
          --turn: 0deg;
-         animation-range: entry 2% cover 46%;
+         --spread: 0px;
+         --roll: 0deg;
+         animation-range: entry 0% cover 50%;
       }
 
       .l-laptop:nth-child(3) .l-laptop__device {
-         --turn: -32deg;
-         animation-range: entry 4% cover 52%;
+         --turn: -56deg;
+         --spread: -54px;
+         --roll: 5deg;
+         animation-range: entry 0% cover 54%;
       }
    }
 }
 
 @keyframes laptop-turn {
    from {
-      opacity: 0.35;
-      transform: perspective(1300px) translate3d(0, 48px, -90px) rotateX(10deg)
-         rotateY(var(--turn, 0deg)) scale(0.9);
+      opacity: 0.2;
+      transform: perspective(1100px) translate3d(var(--spread, 0px), 110px, -220px) rotateX(18deg)
+         rotateY(var(--turn, 0deg)) rotateZ(var(--roll, 0deg)) scale(0.76);
    }
    to {
       opacity: 1;
-      transform: perspective(1300px) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) scale(1);
+      transform: perspective(1100px) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) rotateZ(0deg)
+         scale(1);
    }
 }
 
@@ -1660,19 +2062,42 @@ html:has(.l-lightbox[open]) {
    font-size: 0.74rem;
 }
 
+/* Stepper: a vertical rail whose accent fill and numbered nodes advance as
+   the list scrolls into view. Without view() timelines everything is filled. */
 .l-steps {
+   position: relative;
    display: flex;
    flex-direction: column;
-   gap: 10px;
+   gap: 12px;
    margin: 0;
-   padding: 0;
+   padding: 0 0 0 48px;
    list-style: none;
    counter-reset: step;
 }
 
+.l-steps::before,
+.l-steps::after {
+   content: '';
+   position: absolute;
+   top: 26px;
+   bottom: 20px;
+   left: 17px;
+   width: 2px;
+   border-radius: 2px;
+}
+
+.l-steps::before {
+   background: var(--l-border-strong);
+}
+
+.l-steps::after {
+   background: linear-gradient(to bottom, var(--l-accent-bg), var(--l-accent));
+   transform-origin: top;
+}
+
 .l-steps li {
    position: relative;
-   padding: 14px 16px 14px 52px;
+   padding: 14px 16px;
    border: 1px solid var(--l-border);
    border-radius: var(--l-radius-sm);
    background: var(--l-elev);
@@ -1684,24 +2109,83 @@ html:has(.l-lightbox[open]) {
 .l-steps li::before {
    content: counter(step);
    position: absolute;
-   left: 14px;
-   top: 13px;
+   top: 12px;
+   left: -44px;
    display: grid;
    place-items: center;
-   width: 24px;
-   height: 24px;
-   border-radius: 6px;
-   background: color-mix(in srgb, var(--l-accent-bg) 18%, transparent);
-   color: var(--l-accent);
+   width: 28px;
+   height: 28px;
+   border: 2px solid var(--l-accent-bg);
+   border-radius: 50%;
+   background: var(--l-accent-bg);
+   color: var(--l-accent-ink);
    font-family: var(--l-mono);
-   font-size: 0.76rem;
-   font-weight: 700;
+   font-size: 0.74rem;
+   font-weight: 600;
+   box-shadow: 0 0 0 4px var(--l-bg);
 }
 
 .l-steps b {
    display: block;
+   margin-bottom: 2px;
    color: var(--l-fg);
    font-size: 0.94rem;
+}
+
+@supports (animation-timeline: view()) {
+   @media (prefers-reduced-motion: no-preference) {
+      .l-steps::after {
+         animation: steps-fill linear both;
+         animation-timeline: view();
+         animation-range: entry 25% cover 40%;
+      }
+
+      .l-steps li::before {
+         animation: step-node linear both;
+         animation-timeline: view();
+         animation-range: entry 30% entry 70%;
+      }
+   }
+}
+
+@keyframes steps-fill {
+   from {
+      transform: scaleY(0);
+   }
+   to {
+      transform: scaleY(1);
+   }
+}
+
+@keyframes step-node {
+   from {
+      border-color: var(--l-border-strong);
+      background: var(--l-bg);
+      color: var(--l-fg-muted);
+      transform: scale(0.86);
+   }
+   to {
+      border-color: var(--l-accent-bg);
+      background: var(--l-accent-bg);
+      color: var(--l-accent-ink);
+      transform: scale(1);
+   }
+}
+
+[data-ui='pixel'] .l-steps::before,
+[data-ui='pixel'] .l-steps::after {
+   left: 16px;
+   width: 4px;
+   border-radius: 0;
+}
+
+[data-ui='pixel'] .l-steps::before {
+   background: var(--l-ink);
+   opacity: 0.35;
+}
+
+[data-ui='pixel'] .l-steps::after {
+   background: var(--l-accent-bg);
 }
 
 [data-ui='pixel'] .l-steps li {
@@ -1711,10 +2195,10 @@ html:has(.l-lightbox[open]) {
 
 [data-ui='pixel'] .l-steps li::before {
    border-radius: 0;
+   border: var(--l-edge) solid var(--l-ink);
    font-family: var(--l-pixel);
    font-size: 0.5rem;
-   background: var(--l-accent-bg);
-   color: var(--l-accent-ink);
+   box-shadow: 0 0 0 4px var(--l-bg);
 }
 
 [data-ui='pixel'] .l-steps b {
@@ -1821,7 +2305,8 @@ html:has(.l-lightbox[open]) {
       .l-gallery,
       .l-install,
       .l-steps,
-      .l-skins__toggle,
+      .l-agent__copy,
+      .l-chat,
       .l-paths > *
    ) {
    opacity: 0;
@@ -1847,7 +2332,8 @@ html:has(.l-lightbox[open]) {
       .l-gallery,
       .l-install,
       .l-steps,
-      .l-skins__toggle,
+      .l-agent__copy,
+      .l-chat,
       .l-paths > *
    ).is-inview {
    opacity: 1;
@@ -1859,6 +2345,7 @@ html:has(.l-lightbox[open]) {
 .js-reveal .l-arcade__copy,
 .js-reveal .l-samples,
 .js-reveal .l-steps,
+.js-reveal .l-chat,
 .js-reveal .l-paths > :nth-child(2) {
    --reveal-delay: 120ms;
 }
@@ -1874,6 +2361,7 @@ html:has(.l-lightbox[open]) {
    .l-hero__grid,
    .l-loop,
    .l-owns,
+   .l-agent,
    .l-arcade__grid,
    .l-skins__grid,
    .l-install__grid {
@@ -1900,9 +2388,17 @@ html:has(.l-lightbox[open]) {
    .l-laptop__base {
       margin-inline: -2%;
    }
+
+   [data-ui='pixel'] .l-laptop__base {
+      margin-inline: -2%;
+   }
 }
 
 @media (max-width: 720px) {
+   .l-art {
+      display: none;
+   }
+
    .l-wrap {
       width: min(1140px, 100% - 28px);
    }

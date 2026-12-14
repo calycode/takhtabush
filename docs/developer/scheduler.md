@@ -14,7 +14,7 @@ The user-facing view of studying is in the [user guide](../user/studying.md).
 | `good`   | unchanged   | 1 day, 6 days, then × ease         | review     |
 | `easy`   | +0.15       | 3 days, then × ease × 1.3          | review     |
 
-Ease is clamped to 1.3–2.8. Intervals of two days or more get a deterministic
+Ease is clamped to 1.3-2.8. Intervals of two days or more get a deterministic
 ±5% fuzz seeded by the card and transition, so cards learned on the same day do
 not keep the same due date forever. The interval is rounded to two decimals. The
 same state, response, and clock always produce the same next state.
@@ -48,10 +48,10 @@ unavailable, the deterministic plan is used.
 
 The API computes queues in `packages/api/src/repositories/study.ts`:
 
-- **Due** — `learning_state.due_at <= now`, excluding suspended cards.
-- **New** — active cards with no learning-state row for the user.
-- **Weak** — cards below the accuracy threshold, ordered worst first.
-- **Cram** — every active card in the deck, regardless of schedule.
+- **Due**: `learning_state.due_at <= now`, excluding suspended cards.
+- **New**: active cards with no learning-state row for the user.
+- **Weak**: cards below the accuracy threshold, ordered worst first.
+- **Cram**: every active card in the deck, regardless of schedule.
 
 The daily defaults are 20 new cards and 200 reviews. They are constants in
 `packages/shared/src/domain/modes.ts`.

@@ -3,7 +3,7 @@
 Takhtabush exposes a stateless MCP Streamable HTTP endpoint at `/mcp`. It is a
 thin adapter over the same domain modules as the web app.
 
-For the user-facing setup, see [Use an AI assistant](../user/ai-assistant.md).
+For the user-facing setup, see [Study with an AI assistant](../user/ai-assistant.md).
 
 ## Architecture
 
@@ -20,10 +20,10 @@ For the user-facing setup, see [Use an AI assistant](../user/ai-assistant.md).
 
 The endpoint accepts three credential types:
 
-- **API key** — `Authorization: Bearer <key>` or `x-api-key`. Keys are hashed,
+- **API key**: `Authorization: Bearer <key>` or `x-api-key`. Keys are hashed,
   scoped, and optionally expire.
-- **Session cookie** — the same `sid` cookie as the web app.
-- **OAuth bearer** — issued by `@cloudflare/workers-oauth-provider` for ChatGPT
+- **Session cookie**: the same `sid` cookie as the web app.
+- **OAuth bearer**: issued by `@cloudflare/workers-oauth-provider` for ChatGPT
   and other OAuth clients.
 
 API-key and session requests use the Hono `/mcp` route. OAuth bearers go through

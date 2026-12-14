@@ -2,4 +2,4 @@
 '@caly/docs': minor
 ---
 
-Rebuild the landing page around the scheduler, add live demos and an opt-in arcade skin for the site and docs
+Rebuild the landing page and docs on one shared clean/arcade shell, add live demos, an AI assistant section, llms.txt endpoints, Chrome extension docs, and fresh per-skin screenshots

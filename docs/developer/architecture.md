@@ -27,8 +27,8 @@ Cloudflare Worker  (packages/api/src/index.ts)
 
 ## Layers
 
-- `routes/` — thin HTTP handlers; parse with shared schemas.
-- `services/` — business logic, authorization, and orchestration.
-- `repositories/` — D1 access, snake_case rows → camelCase schemas (`lib/map.ts`).
-- `lib/` — crypto, validation, errors, cursor, mapping.
-- `services/ai/` — the only place AI Gateway / Workers AI is called.
+- `routes/`: thin HTTP handlers; parse with shared schemas.
+- `services/`: business logic, authorization, and orchestration.
+- `repositories/`: D1 access, snake_case rows → camelCase schemas (`lib/map.ts`).
+- `lib/`: crypto, validation, errors, cursor, mapping.
+- `services/ai/`: the only code that calls AI Gateway / Workers AI.

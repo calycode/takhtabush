@@ -1,9 +1,9 @@
 # Developer guide
 
-This guide is for people **building, self-hosting, or contributing to**
+This guide is for people building, self-hosting, or contributing to
 Takhtabush.
 
-> Just want to study? Start with the [user guide](../user/README.md).
+> Want to study? Start with the [user guide](../user/README.md).
 
 ## Start here
 

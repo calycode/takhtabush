@@ -1,7 +1,7 @@
 {
    "version": 1,
-   "generatedAt": "2026-12-14T21:13:58.357Z",
-   "hash": "6d93134fee7b21ca",
+   "generatedAt": "2026-12-14T22:26:18.416Z",
+   "hash": "fb34e89232c7be6e",
    "entries": [
       {
          "section": "Overview",
@@ -38,11 +38,22 @@
       },
       {
          "section": "User guide",
+         "path": "user/ai-assistant",
+         "title": "Study with an AI assistant",
+         "group": null,
+         "parent": null,
+         "order": 12.003,
+         "source": "guide",
+         "segments": ["user", "ai-assistant"],
+         "file": "user/ai-assistant.md"
+      },
+      {
+         "section": "User guide",
          "path": "user/decks-and-cards",
          "title": "Decks and cards",
          "group": null,
          "parent": null,
-         "order": 12.003,
+         "order": 13.004,
          "source": "guide",
          "segments": ["user", "decks-and-cards"],
          "file": "user/decks-and-cards.md"
@@ -53,7 +64,7 @@
          "title": "Studying",
          "group": null,
          "parent": null,
-         "order": 13.004,
+         "order": 14.005,
          "source": "guide",
          "segments": ["user", "studying"],
          "file": "user/studying.md"
@@ -64,7 +75,7 @@
          "title": "Progress",
          "group": null,
          "parent": null,
-         "order": 14.005,
+         "order": 15.006,
          "source": "guide",
          "segments": ["user", "progress"],
          "file": "user/progress.md"
@@ -72,10 +83,10 @@
       {
          "section": "User guide",
          "path": "user/import-export",
-         "title": "Import and export",
+         "title": "Import, export, and the Chrome extension",
          "group": null,
          "parent": null,
-         "order": 15.006,
+         "order": 16.007,
          "source": "guide",
          "segments": ["user", "import-export"],
          "file": "user/import-export.md"
@@ -86,21 +97,10 @@
          "title": "Account and sessions",
          "group": null,
          "parent": null,
-         "order": 16.007,
+         "order": 17.008,
          "source": "guide",
          "segments": ["user", "account"],
          "file": "user/account.md"
-      },
-      {
-         "section": "User guide",
-         "path": "user/ai-assistant",
-         "title": "Use an AI assistant",
-         "group": null,
-         "parent": null,
-         "order": 17.008,
-         "source": "guide",
-         "segments": ["user", "ai-assistant"],
-         "file": "user/ai-assistant.md"
       },
       {
          "section": "User guide",
@@ -193,7 +193,7 @@
       {
          "section": "Developer guide",
          "path": "developer/frontend",
-         "title": "Preact + shadcn (Base UI) + Tailwind v4",
+         "title": "Frontend stack",
          "group": null,
          "parent": null,
          "order": 37.017,
@@ -284,11 +284,6 @@
          "section": "Project",
          "title": "GitHub",
          "href": "https://github.com/calycode/takhtabush"
-      },
-      {
-         "section": "Project",
-         "title": "Design specification",
-         "href": "https://github.com/calycode/takhtabush/blob/main/SPEC.md"
       },
       {
          "section": "Project",
