@@ -181,6 +181,15 @@ a {
    border-color: var(--d-accent);
 }
 
+/* The arcade-skin switch: a short label beats a mystery glyph. */
+.d-theme--skin {
+   width: auto;
+   padding: 0 9px;
+   font-family: var(--d-mono);
+   font-size: 0.6rem;
+   letter-spacing: 0.07em;
+}
+
 .d-hamburger {
    display: none;
    width: 38px;

@@ -1,0 +1,464 @@
+import {
+   AGAIN_DELAY_MINUTES,
+   DAY_MS,
+   newLearningState,
+   scheduleReview,
+   type SchedulerState,
+} from '../../packages/shared/src/domain/scheduler-math';
+import type { ReviewResponse } from '../../packages/shared/src/domain/modes';
+
+/**
+ * The landing page's two live demos.
+ *
+ * The flashcard demo is not an animation: it folds real reviews through
+ * `scheduleReview` from `@caly/shared`, so every interval on the page is the
+ * one the app would store.
+ */
+
+type DemoCard = {
+   front: string;
+   back: string;
+   tag: string;
+   history: ReviewResponse[];
+   state: SchedulerState;
+};
+
+const SEED_CARDS: Array<Pick<DemoCard, 'front' | 'back' | 'tag' | 'history'>> = [
+   {
+      front: 'tablinum',
+      back: 'The study off the atrium where a Roman household kept its records, accounts, and archives. This app is named after it.',
+      tag: 'architecture',
+      history: [],
+   },
+   {
+      front: 'compluvium',
+      back: 'The square opening in the atrium roof that lets daylight and rain down into the basin below.',
+      tag: 'architecture',
+      history: ['good'],
+   },
+   {
+      front: 'impluvium',
+      back: 'The shallow basin set into the atrium floor to catch the rainwater falling through the roof.',
+      tag: 'architecture',
+      history: ['good', 'good'],
+   },
+   {
+      front: 'lararium',
+      back: 'The small shrine where the household left offerings to its guardian gods.',
+      tag: 'religion',
+      history: ['good', 'good', 'good'],
+   },
+   {
+      front: 'penates',
+      back: 'The household gods who watched over the pantry and the family stores.',
+      tag: 'religion',
+      history: ['again'],
+   },
+   {
+      front: 'triclinium',
+      back: 'The dining room, named for the three couches arranged around the table.',
+      tag: 'rooms',
+      history: ['hard'],
+   },
+   {
+      front: 'cubiculum',
+      back: 'A small bedroom, often used for private business as well as sleep.',
+      tag: 'rooms',
+      history: ['good', 'good', 'good', 'good'],
+   },
+   {
+      front: 'insula',
+      back: 'A multi-storey apartment block where most city dwellers rented their rooms.',
+      tag: 'city',
+      history: ['easy', 'good'],
+   },
+   {
+      front: 'domus',
+      back: 'The townhouse of a wealthy family: atrium and rooms in front, a garden peristyle behind.',
+      tag: 'architecture',
+      history: ['good', 'easy'],
+   },
+   {
+      front: 'atrium',
+      back: 'The entrance hall of the house, where guests waited and the household did its business.',
+      tag: 'architecture',
+      history: ['hard', 'hard', 'good'],
+   },
+];
+
+const HISTORY_ANCHOR_DAYS = 3;
+
+function buildDeck(now: Date): DemoCard[] {
+   const anchor = new Date(now.getTime() - HISTORY_ANCHOR_DAYS * DAY_MS);
+   return SEED_CARDS.map((card, index) => {
+      let state = newLearningState('usr_demo', `card_demo_${index + 1}`, anchor);
+      for (const response of card.history) state = scheduleReview(state, response, anchor);
+      return { ...card, state };
+   });
+}
+
+function formatInterval(days: number, response: ReviewResponse): string {
+   if (response === 'again') return `${AGAIN_DELAY_MINUTES}m`;
+   if (days < 1) return `${Math.max(1, Math.round(days * 24))}h`;
+   if (days < 30) {
+      const rounded = Math.round(days);
+      return `${rounded}d`;
+   }
+   if (days < 365) return `${Math.round(days / 30)}mo`;
+   return `${(days / 365).toFixed(1)}y`;
+}
+
+function formatDue(days: number): string {
+   if (days < 1) {
+      const minutes = Math.max(AGAIN_DELAY_MINUTES, Math.round(days * 24 * 60));
+      return minutes >= 60 ? `${Math.round(minutes / 60)}h` : `${minutes}m`;
+   }
+   const rounded = Math.round(days);
+   return `${rounded} ${rounded === 1 ? 'day' : 'days'}`;
+}
+
+function easeLabel(value: number | null): string {
+   return (value ?? 0).toFixed(2);
+}
+
+function forecastBars(cards: DemoCard[], now: Date): number[] {
+   const bars = Array.from({ length: 14 }, () => 0);
+   for (const card of cards) {
+      if (!card.state.dueAt) {
+         bars[0] = (bars[0] ?? 0) + 1;
+         continue;
+      }
+      const days = Math.floor((new Date(card.state.dueAt).getTime() - now.getTime()) / DAY_MS);
+      const slot = Math.max(0, Math.min(bars.length - 1, days));
+      bars[slot] = (bars[slot] ?? 0) + 1;
+   }
+   return bars;
+}
+
+const DAY_LABELS = [
+   'today',
+   '1d',
+   '2d',
+   '3d',
+   '4d',
+   '5d',
+   '6d',
+   '7d',
+   '8d',
+   '9d',
+   '10d',
+   '11d',
+   '12d',
+   '13d',
+];
+
+function initSchedulerDemo(): void {
+   const root = document.querySelector<HTMLElement>('[data-demo]');
+   if (!root) return;
+
+   const now = new Date();
+   const cards = buildDeck(now);
+   let active = 0;
+   let revealed = false;
+   let graded = false;
+   let pendingTimer = 0;
+
+   const els = {
+      front: root.querySelector<HTMLElement>('[data-demo-front]'),
+      back: root.querySelector<HTMLElement>('[data-demo-back]'),
+      tag: root.querySelector<HTMLElement>('[data-demo-tag]'),
+      index: root.querySelector<HTMLElement>('[data-demo-index]'),
+      phase: root.querySelector<HTMLElement>('[data-demo-phase]'),
+      ease: root.querySelector<HTMLElement>('[data-demo-ease]'),
+      due: root.querySelector<HTMLElement>('[data-demo-due]'),
+      dueCount: root.querySelector<HTMLElement>('[data-demo-due-count]'),
+      reveal: root.querySelector<HTMLButtonElement>('[data-demo-reveal]'),
+      grades: root.querySelector<HTMLElement>('[data-demo-grades]'),
+      result: root.querySelector<HTMLElement>('[data-demo-result]'),
+      forecast: root.querySelector<HTMLElement>('[data-demo-forecast]'),
+      reset: root.querySelector<HTMLButtonElement>('[data-demo-reset]'),
+   };
+
+   const gradeButtons = Array.from(
+      root.querySelectorAll<HTMLButtonElement>('[data-grade]'),
+   ) as HTMLButtonElement[];
+
+   function dueCount(): number {
+      const stamp = Date.now();
+      return cards.filter(
+         (card) => !card.state.dueAt || new Date(card.state.dueAt).getTime() <= stamp,
+      ).length;
+   }
+
+   function renderForecast(): void {
+      if (!els.forecast) return;
+      const bars = forecastBars(cards, new Date());
+      const max = Math.max(1, ...bars);
+      els.forecast.innerHTML = bars
+         .map((count, index) => {
+            const height = 8 + (count / max) * 46;
+            const classes = ['l-forecast__bar'];
+            if (index === 0) classes.push('is-today');
+            if (count === 0) classes.push('is-empty');
+            return (
+               `<span class="${classes.join(' ')}" style="height:${height.toFixed(1)}px" ` +
+               `data-count="${count}" title="${DAY_LABELS[index]}: ${count} card${count === 1 ? '' : 's'}">` +
+               `<b>${count || ''}</b></span>`
+            );
+         })
+         .join('');
+   }
+
+   function renderGrades(): void {
+      const stamp = new Date();
+      const card = cards[active];
+      if (!card) return;
+      for (const button of gradeButtons) {
+         const response = button.dataset.grade as ReviewResponse;
+         const next = scheduleReview(card.state, response, stamp);
+         const label = button.querySelector<HTMLElement>('[data-grade-interval]');
+         if (label) {
+            label.textContent =
+               response === 'again'
+                  ? formatInterval(0, 'again')
+                  : formatInterval(next.intervalDays ?? 0, response);
+         }
+      }
+   }
+
+   function renderCard(): void {
+      const card = cards[active];
+      if (!card) return;
+      revealed = false;
+      graded = false;
+      if (els.front) els.front.textContent = card.front;
+      if (els.back) {
+         els.back.textContent = card.back;
+         els.back.hidden = true;
+      }
+      if (els.tag) els.tag.textContent = card.tag;
+      if (els.index) els.index.textContent = `${active + 1} / ${cards.length}`;
+      if (els.phase) {
+         const reps = card.state.repetitions;
+         els.phase.textContent = reps === 0 ? 'new' : reps > 3 ? 'mature' : 'learning';
+      }
+      if (els.ease) els.ease.textContent = easeLabel(card.state.ease);
+      if (els.due) {
+         const days = card.state.dueAt
+            ? (new Date(card.state.dueAt).getTime() - Date.now()) / DAY_MS
+            : 0;
+         els.due.textContent = days <= 0 ? 'due now' : `due in ${formatDue(days)}`;
+      }
+      if (els.grades) els.grades.hidden = true;
+      if (els.reveal) {
+         els.reveal.hidden = false;
+         els.reveal.focus({ preventScroll: true });
+      }
+      if (els.result) els.result.hidden = true;
+      if (els.dueCount) els.dueCount.textContent = String(dueCount());
+      renderGrades();
+      renderForecast();
+   }
+
+   function reveal(): void {
+      const card = cards[active];
+      if (!card || revealed || graded) return;
+      revealed = true;
+      if (els.back) els.back.hidden = false;
+      if (els.grades) els.grades.hidden = false;
+      if (els.reveal) els.reveal.hidden = true;
+      renderGrades();
+   }
+
+   function grade(response: ReviewResponse): void {
+      const card = cards[active];
+      if (!card || !revealed || graded) return;
+      graded = true;
+      window.clearTimeout(pendingTimer);
+
+      const before = card.state;
+      const stamp = new Date();
+      const next = scheduleReview(before, response, stamp);
+      card.state = next;
+
+      if (els.result) {
+         const days = response === 'again' ? 0 : (next.intervalDays ?? 0);
+         const due = response === 'again' ? `${AGAIN_DELAY_MINUTES}m` : `${formatDue(days)}`;
+         const easeShift =
+            easeLabel(before.ease) === easeLabel(next.ease)
+               ? `ease ${easeLabel(next.ease)}`
+               : `ease ${easeLabel(before.ease)} → ${easeLabel(next.ease)}`;
+         els.result.hidden = false;
+         els.result.innerHTML =
+            `<strong>${response}</strong> · next review in ${due}` +
+            `<span class="l-demo__ease">${easeShift}</span>`;
+      }
+      if (els.grades) els.grades.hidden = true;
+      if (els.dueCount) els.dueCount.textContent = String(dueCount());
+      renderForecast();
+
+      pendingTimer = window.setTimeout(() => {
+         // New and relearning cards come back later; the rest move on.
+         active = (active + 1) % cards.length;
+         renderCard();
+      }, 1500);
+   }
+
+   els.reveal?.addEventListener('click', reveal);
+   for (const button of gradeButtons) {
+      button.addEventListener('click', () => grade(button.dataset.grade as ReviewResponse));
+   }
+   els.reset?.addEventListener('click', () => {
+      window.clearTimeout(pendingTimer);
+      cards.splice(0, cards.length, ...buildDeck(new Date()));
+      active = 0;
+      renderCard();
+   });
+
+   window.addEventListener('keydown', (event) => {
+      const target = event.target as HTMLElement | null;
+      if (target && /input|textarea|select/i.test(target.tagName)) return;
+      if (event.key === ' ' && !revealed) {
+         if (document.activeElement !== els.reset) {
+            event.preventDefault();
+            reveal();
+         }
+      }
+      const index = ['1', '2', '3', '4'].indexOf(event.key);
+      if (index >= 0) {
+         const response = (['again', 'hard', 'good', 'easy'] as ReviewResponse[])[index];
+         if (response) grade(response);
+      }
+   });
+
+   renderCard();
+}
+
+type BossOption = { text: string; correct: boolean };
+
+const BOSS_OPTIONS: BossOption[] = [
+   { text: 'A basin that catches rainwater', correct: false },
+   { text: 'A three-couch dining room', correct: false },
+   { text: 'A shrine to the household gods', correct: true },
+   { text: 'An apartment block for renters', correct: false },
+];
+
+function initBossDemo(): void {
+   const root = document.querySelector<HTMLElement>('[data-boss]');
+   if (!root) return;
+
+   const maxHp = 5;
+   let hp = maxHp;
+   let lives = 3;
+   let combo = 0;
+   let best = 0;
+   let locked = false;
+   let roundTimer = 0;
+
+   const hpSegments = Array.from(root.querySelectorAll<HTMLElement>('[data-boss-hp] span'));
+   const hearts = Array.from(root.querySelectorAll<HTMLElement>('[data-boss-life]'));
+   const comboEl = root.querySelector<HTMLElement>('[data-boss-combo]');
+   const log = root.querySelector<HTMLElement>('[data-boss-log]');
+   const options = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-boss-option]'));
+   const reset = root.querySelector<HTMLButtonElement>('[data-boss-reset]');
+
+   function setOptionsEnabled(enabled: boolean): void {
+      for (const option of options) {
+         option.disabled = !enabled;
+         if (enabled) delete option.dataset.verdict;
+      }
+   }
+
+   function render(): void {
+      hpSegments.forEach((segment, index) => {
+         segment.dataset.filled = index < hp ? 'true' : 'false';
+      });
+      hearts.forEach((heart, index) => {
+         heart.dataset.lost = index >= lives ? 'true' : 'false';
+      });
+      if (comboEl) comboEl.textContent = combo > 1 ? `COMBO x${combo}` : 'COMBO x1';
+      root.dataset.state = hp <= 0 ? 'won' : lives <= 0 ? 'lost' : 'fighting';
+   }
+
+   function resetRun(): void {
+      window.clearTimeout(roundTimer);
+      hp = maxHp;
+      lives = 3;
+      combo = 0;
+      best = 0;
+      locked = false;
+      setOptionsEnabled(true);
+      if (log) {
+         log.textContent = 'A weak card blocks the path. Pick the right definition to chip its HP.';
+      }
+      render();
+   }
+
+   for (const option of options) {
+      const index = Number(option.dataset.bossOption);
+      option.addEventListener('click', () => {
+         if (locked || hp <= 0 || lives <= 0) return;
+         // One answer per round: the board settles, then the next swing unlocks.
+         locked = true;
+         setOptionsEnabled(false);
+
+         const verdict = BOSS_OPTIONS[index]?.correct ? 'hit' : 'miss';
+         option.dataset.verdict = verdict;
+         if (verdict === 'hit') {
+            hp = Math.max(0, hp - 1);
+            combo += 1;
+            best = Math.max(best, combo);
+            if (log) {
+               log.textContent =
+                  hp <= 0
+                     ? `Boss defeated in a ${best}-hit streak. Every hit was an ordinary review.`
+                     : `Critical hit. HP ${hp}/${maxHp}.`;
+            }
+         } else {
+            lives -= 1;
+            combo = 0;
+            if (log) {
+               log.textContent =
+                  lives <= 0
+                     ? 'Out of lives. In the app this card returns at the top of tomorrow’s queue.'
+                     : `Miss. The boss hits back — ${lives} ${lives === 1 ? 'life' : 'lives'} left.`;
+            }
+         }
+         render();
+
+         if (hp > 0 && lives > 0) {
+            roundTimer = window.setTimeout(() => {
+               locked = false;
+               setOptionsEnabled(true);
+            }, 900);
+         } else if (log) {
+            log.textContent += ' Press INSERT COIN to reset.';
+         }
+      });
+   }
+
+   reset?.addEventListener('click', resetRun);
+   resetRun();
+}
+
+export function initLandingCopy(): void {
+   const button = document.querySelector<HTMLElement>('[data-copy-install]');
+   const code = document.querySelector<HTMLElement>('[data-install-code]');
+   if (!button || !code) return;
+   button.addEventListener('click', async () => {
+      const text = (code.textContent ?? '').trim();
+      try {
+         await navigator.clipboard.writeText(text);
+         button.textContent = 'copied';
+         window.setTimeout(() => (button.textContent = 'copy'), 1500);
+      } catch {
+         /* clipboard denied — leave the label unchanged */
+      }
+   });
+}
+
+export function initLanding(): void {
+   initSchedulerDemo();
+   initBossDemo();
+   initLandingCopy();
+}

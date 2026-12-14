@@ -257,7 +257,9 @@ async function main(): Promise<void> {
    };
 
    cpSync(path.join(DOCS, '_media'), path.join(OUT, 'assets', 'media'), { recursive: true });
-   cpSync(path.join(TEMPLATE, 'docs.css'), path.join(OUT, 'assets', 'docs.css'));
+   for (const sheet of ['docs.css', 'docs-pixel.css', 'landing.css']) {
+      cpSync(path.join(TEMPLATE, sheet), path.join(OUT, 'assets', sheet));
+   }
    for (const file of ['SPEC.md', 'CONTRIBUTING.md', 'SECURITY.md', 'LICENSE']) {
       if (existsSync(path.join(ROOT, file))) cpSync(path.join(ROOT, file), path.join(OUT, file));
    }

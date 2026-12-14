@@ -1,0 +1,162 @@
+/**
+ * Optional arcade skin for the docs.
+ *
+ * The docs keep their normal typography: this is a chrome skin, not a second
+ * layout. It reuses the same ideas as `packages/ui/src/styles/pixel.css`
+ * (square corners, foreground ink, hard shadows, pixel type on short labels)
+ * and only turns on when <html data-ui="pixel">.
+ */
+
+[data-ui='pixel'] {
+   --d-radius: 0;
+   --d-edge: 2px;
+   --d-heavy: 3px;
+   --d-hard: 3px;
+   --d-ink: var(--d-fg);
+   --d-shadow: var(--d-hard) var(--d-hard) 0 0 var(--d-ink);
+   --d-pixel: 'Press Start 2P', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+[data-ui='pixel'] body.d-body {
+   background-image: repeating-linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--d-fg) 4%, transparent) 0,
+      color-mix(in srgb, var(--d-fg) 4%, transparent) 1px,
+      transparent 1px,
+      transparent 4px
+   );
+}
+
+[data-ui='pixel'] .d-header {
+   background: var(--d-bg);
+   backdrop-filter: none;
+   border-bottom: var(--d-heavy) solid var(--d-ink);
+}
+
+[data-ui='pixel'] .d-brand__name,
+[data-ui='pixel'] .d-brand__tag,
+[data-ui='pixel'] .d-nav__section,
+[data-ui='pixel'] .d-path__eyebrow,
+[data-ui='pixel'] .d-pager__dir,
+[data-ui='pixel'] .d-search__item-section,
+[data-ui='pixel'] .d-theme,
+[data-ui='pixel'] .d-hamburger,
+[data-ui='pixel'] .d-btn,
+[data-ui='pixel'] .d-install__copy {
+   font-family: var(--d-pixel);
+   letter-spacing: 0;
+   font-weight: 400;
+}
+
+[data-ui='pixel'] .d-theme--skin[aria-pressed='true'] {
+   background: var(--d-accent);
+   border-color: var(--d-ink);
+   color: var(--d-accent-contrast);
+}
+
+[data-ui='pixel'] .d-brand__name {
+   font-size: 0.72rem;
+}
+
+[data-ui='pixel'] .d-brand__tag {
+   border-radius: 0;
+   font-size: 0.5rem;
+   padding: 3px 6px;
+}
+
+[data-ui='pixel'] .d-nav__section {
+   font-size: 0.55rem;
+   line-height: 2;
+   border-bottom: var(--d-edge) solid var(--d-ink);
+}
+
+[data-ui='pixel'] .d-nav a {
+   border-radius: 0;
+   border-left: var(--d-edge) solid transparent;
+}
+
+[data-ui='pixel'] .d-nav a.is-active {
+   background: var(--d-accent);
+   color: var(--d-accent-contrast);
+   border-left-color: var(--d-ink);
+}
+
+[data-ui='pixel'] .d-nav a:hover {
+   border-left-color: var(--d-ink);
+   background: var(--d-bg-elev);
+}
+
+[data-ui='pixel'] .d-theme,
+[data-ui='pixel'] .d-hamburger,
+[data-ui='pixel'] .d-btn,
+[data-ui='pixel'] .d-install__copy {
+   border: var(--d-edge) solid var(--d-ink);
+   border-radius: 0;
+   box-shadow: var(--d-shadow);
+   font-size: 0.5rem;
+   line-height: 1.8;
+}
+
+[data-ui='pixel'] .d-theme {
+   width: 38px;
+   height: 34px;
+}
+
+[data-ui='pixel'] .d-btn {
+   font-size: 0.55rem;
+   padding: 12px 16px;
+}
+
+[data-ui='pixel'] .d-theme:active,
+[data-ui='pixel'] .d-btn:active,
+[data-ui='pixel'] .d-install__copy:active {
+   transform: translate(var(--d-hard), var(--d-hard));
+   box-shadow: none;
+}
+
+[data-ui='pixel'] .d-path,
+[data-ui='pixel'] .d-feature,
+[data-ui='pixel'] .d-install,
+[data-ui='pixel'] .d-hero__shot,
+[data-ui='pixel'] .d-screen img,
+[data-ui='pixel'] .d-pager__link,
+[data-ui='pixel'] .d-search__input,
+[data-ui='pixel'] .d-search__results,
+[data-ui='pixel'] .d-article .ck-article details.md-details {
+   border-radius: 0;
+   border: var(--d-edge) solid var(--d-ink);
+   box-shadow: var(--d-shadow);
+}
+
+[data-ui='pixel'] .d-path:hover,
+[data-ui='pixel'] .d-pager__link:hover {
+   border-color: var(--d-accent);
+}
+
+[data-ui='pixel'] .d-article .ck-article th,
+[data-ui='pixel'] .d-article .ck-article td {
+   border: var(--d-edge) solid var(--d-ink);
+}
+
+[data-ui='pixel'] .d-article .ck-article blockquote {
+   border-radius: 0;
+   border-left: var(--d-heavy) solid var(--d-accent);
+}
+
+[data-ui='pixel'] .d-search__input {
+   box-shadow: var(--d-shadow);
+}
+
+[data-ui='pixel'] .d-search__input:focus {
+   box-shadow: var(--d-shadow);
+   border-color: var(--d-accent);
+   outline: var(--d-edge) solid var(--d-accent);
+   outline-offset: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+   [data-ui='pixel'] .d-btn:active,
+   [data-ui='pixel'] .d-theme:active {
+      transform: none;
+   }
+}

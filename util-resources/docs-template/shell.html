@@ -2,6 +2,7 @@
 <html
    lang="en"
    data-theme="dark"
+   data-ui="standard"
    data-manifest-version="%%MANIFEST_VERSION%%"
 >
    <head>
@@ -67,14 +68,31 @@
          href="%%BASE%%/assets/media/apple-touch-icon.png"
       />
       <link
-         href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
+         href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap"
          rel="stylesheet"
       />
       <link
          href="%%BASE%%/assets/docs.css"
          rel="stylesheet"
       />
+      <link
+         href="%%BASE%%/assets/docs-pixel.css"
+         rel="stylesheet"
+      />
       %%HEAD_ASSETS%%
+      <script>
+         // Match the stored theme and skin before first paint.
+         (function () {
+            try {
+               var theme = localStorage.getItem('takhtabush-docs-theme');
+               document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark';
+               var skin = localStorage.getItem('takhtabush:ui-style');
+               document.documentElement.dataset.ui = skin === 'pixel' ? 'pixel' : 'standard';
+            } catch (error) {
+               /* storage blocked: the defaults above stand */
+            }
+         })();
+      </script>
    </head>
    <body
       class="d-body"
@@ -122,6 +140,16 @@
             rel="noopener noreferrer"
             >GitHub</a
          >
+         <button
+            class="d-theme d-theme--skin"
+            type="button"
+            data-skin-toggle
+            aria-pressed="false"
+            aria-label="Toggle arcade skin"
+            title="Arcade skin"
+         >
+            <span data-skin-icon>8BIT</span>
+         </button>
          <button
             class="d-theme"
             type="button"
