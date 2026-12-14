@@ -177,11 +177,59 @@ function initSchedulerDemo(): void {
       result: root.querySelector<HTMLElement>('[data-demo-result]'),
       forecast: root.querySelector<HTMLElement>('[data-demo-forecast]'),
       reset: root.querySelector<HTMLButtonElement>('[data-demo-reset]'),
+      flash: root.querySelector<HTMLElement>('.l-flash'),
    };
 
    const gradeButtons = Array.from(
       root.querySelectorAll<HTMLButtonElement>('[data-grade]'),
    ) as HTMLButtonElement[];
+
+   function setGradesEnabled(enabled: boolean): void {
+      for (const button of gradeButtons) button.disabled = !enabled;
+   }
+
+   function showResultPlaceholder(): void {
+      if (!els.result) return;
+      els.result.innerHTML =
+         '<span class="l-demo__hint">Reveal the card, then grade it. Its next date lands here.</span>';
+   }
+
+   /**
+    * The card and the grade row keep their space in every state, so grading
+    * never resizes the hero. Measure the tallest card in both states (answer
+    * hidden and shown) and pin that as the flashcard's min-height.
+    */
+   function stabilizeFlashHeight(): void {
+      const flash = els.flash;
+      const front = els.front;
+      const back = els.back;
+      const revealButton = els.reveal;
+      if (!flash || !front || !back || !revealButton) return;
+
+      const saved = {
+         front: front.textContent,
+         back: back.textContent,
+         backHidden: back.hidden,
+         revealHidden: revealButton.hidden,
+      };
+      flash.style.minHeight = '';
+      let tallest = 0;
+      for (const card of cards) {
+         front.textContent = card.front;
+         back.textContent = card.back;
+         back.hidden = true;
+         revealButton.hidden = false;
+         tallest = Math.max(tallest, flash.getBoundingClientRect().height);
+         back.hidden = false;
+         revealButton.hidden = true;
+         tallest = Math.max(tallest, flash.getBoundingClientRect().height);
+      }
+      front.textContent = saved.front;
+      back.textContent = saved.back;
+      back.hidden = saved.backHidden;
+      revealButton.hidden = saved.revealHidden;
+      flash.style.minHeight = `${Math.ceil(tallest)}px`;
+   }
 
    function dueCount(): number {
       const stamp = Date.now();
@@ -259,7 +307,8 @@ function initSchedulerDemo(): void {
             : 0;
          els.due.textContent = days <= 0 ? 'due now' : `due in ${formatDue(days)}`;
       }
-      if (els.grades) els.grades.hidden = true;
+      if (els.grades) els.grades.hidden = false;
+      setGradesEnabled(false);
       if (els.reveal) els.reveal.hidden = false;
       // Only pull focus back into the demo if it started there or was dropped.
       if (focusReveal) {
@@ -267,7 +316,7 @@ function initSchedulerDemo(): void {
          const idle = !activeEl || activeEl === document.body || root.contains(activeEl);
          if (idle) els.reveal?.focus({ preventScroll: true });
       }
-      if (els.result) els.result.hidden = true;
+      showResultPlaceholder();
       if (els.dueCount) els.dueCount.textContent = String(dueCount());
       renderGrades();
       renderForecast();
@@ -278,8 +327,8 @@ function initSchedulerDemo(): void {
       if (!card || revealed || graded) return;
       revealed = true;
       if (els.back) els.back.hidden = false;
+      setGradesEnabled(true);
       if (els.grades) {
-         els.grades.hidden = false;
          // Land focus on the grade group, not on a button: Space must not grade by accident.
          const activeEl = document.activeElement;
          if (!activeEl || activeEl === document.body || activeEl === els.reveal) {
@@ -308,12 +357,11 @@ function initSchedulerDemo(): void {
             easeLabel(before.ease) === easeLabel(next.ease)
                ? `ease ${easeLabel(next.ease)}`
                : `ease ${easeLabel(before.ease)} → ${easeLabel(next.ease)}`;
-         els.result.hidden = false;
          els.result.innerHTML =
             `<strong>${response}</strong> · next review in ${due} ` +
             `<span class="l-demo__ease">${easeShift}</span>`;
       }
-      if (els.grades) els.grades.hidden = true;
+      setGradesEnabled(false);
       if (els.dueCount) els.dueCount.textContent = String(dueCount());
       renderForecast();
 
@@ -323,6 +371,16 @@ function initSchedulerDemo(): void {
          renderCard(true);
       }, 1500);
    }
+
+   stabilizeFlashHeight();
+   if (document.fonts?.ready) {
+      void document.fonts.ready.then(() => stabilizeFlashHeight());
+   }
+   let resizeTimer = 0;
+   window.addEventListener('resize', () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(stabilizeFlashHeight, 120);
+   });
 
    els.reveal?.addEventListener('click', reveal);
    for (const button of gradeButtons) {
@@ -498,7 +556,11 @@ function initGallery(): void {
    function show(index: number): void {
       current = (index + shots.length) % shots.length;
       const trigger = shots[current];
-      const source = trigger?.querySelector('img');
+      const skin =
+         document.documentElement.dataset.ui === 'pixel' ? '.l-shot-pixel' : '.l-shot-clean';
+      const source =
+         trigger?.querySelector<HTMLImageElement>(skin) ??
+         trigger?.querySelector<HTMLImageElement>('img');
       if (image && source) {
          image.src = source.currentSrc || source.src;
          image.alt = source.alt;
@@ -546,9 +608,48 @@ function initGallery(): void {
    });
 }
 
+const REVEAL_SELECTOR = [
+   '.l-hero__grid > div',
+   '.l-demo',
+   '.l-section__head',
+   '.l-loop > *',
+   '.l-modes__wrap',
+   '.l-cabinet',
+   '.l-arcade__copy',
+   '.l-owns > *',
+   '.l-skins__copy',
+   '.l-samples',
+   '.l-gallery',
+   '.l-install',
+   '.l-steps',
+   '.l-skins__toggle',
+   '.l-paths > *',
+].join(',');
+
+function initReveal(): void {
+   const items = Array.from(document.querySelectorAll<HTMLElement>(REVEAL_SELECTOR));
+   if (!document.documentElement.classList.contains('js-reveal')) return;
+   if (!('IntersectionObserver' in window)) {
+      for (const item of items) item.classList.add('is-inview');
+      return;
+   }
+   const observer = new IntersectionObserver(
+      (entries) => {
+         for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            entry.target.classList.add('is-inview');
+            observer.unobserve(entry.target);
+         }
+      },
+      { rootMargin: '0px 0px -8% 0px', threshold: 0.01 },
+   );
+   for (const item of items) observer.observe(item);
+}
+
 export function initLanding(): void {
    initSchedulerDemo();
    initBossDemo();
    initGallery();
    initLandingCopy();
+   initReveal();
 }

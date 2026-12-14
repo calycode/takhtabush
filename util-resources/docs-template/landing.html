@@ -95,6 +95,16 @@
             } catch (error) {
                /* storage blocked: the defaults above stand */
             }
+            try {
+               if (
+                  'IntersectionObserver' in window &&
+                  !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+               ) {
+                  document.documentElement.classList.add('js-reveal');
+               }
+            } catch (error) {
+               /* no motion setup: the page stays static */
+            }
          })();
       </script>
    </head>
@@ -267,12 +277,12 @@
                         role="group"
                         aria-label="Grade your answer"
                         tabindex="-1"
-                        hidden
                      >
                         <button
                            class="l-grade"
                            type="button"
                            data-grade="again"
+                           disabled
                         >
                            <span class="l-grade__label">Again</span>
                            <span class="l-grade__meta"
@@ -283,6 +293,7 @@
                            class="l-grade"
                            type="button"
                            data-grade="hard"
+                           disabled
                         >
                            <span class="l-grade__label">Hard</span>
                            <span class="l-grade__meta"
@@ -293,6 +304,7 @@
                            class="l-grade"
                            type="button"
                            data-grade="good"
+                           disabled
                         >
                            <span class="l-grade__label">Good</span>
                            <span class="l-grade__meta"
@@ -303,6 +315,7 @@
                            class="l-grade"
                            type="button"
                            data-grade="easy"
+                           disabled
                         >
                            <span class="l-grade__label">Easy</span>
                            <span class="l-grade__meta"
@@ -313,9 +326,12 @@
                      <div
                         class="l-demo__result"
                         data-demo-result
-                        hidden
                         aria-live="polite"
-                     ></div>
+                     >
+                        <span class="l-demo__hint"
+                           >Reveal the card, then grade it. Its next date lands here.</span
+                        >
+                     </div>
                      <div class="l-forecast">
                         <div class="l-forecast__head">
                            <span>Next 14 days</span>
@@ -350,60 +366,68 @@
             class="l-section"
             id="loop"
          >
-            <div class="l-wrap l-loop">
-               <div class="l-loop__copy">
+            <div class="l-wrap">
+               <div class="l-section__head">
                   <h2>What just happened to that card?</h2>
                   <p>
                      Nothing vanished into a streak counter. Your grade moved two things: when the
                      card comes back, and an <strong>ease factor</strong> that sets how fast future
                      gaps grow.
                   </p>
-                  <p>
-                     A card you keep rating Easy drifts from a day to a week to a month. One you
-                     fumble returns in ten minutes. Every answer is one line in an append-only
-                     review log, and the schedule is folded back out of that log.
-                  </p>
                </div>
 
-               <div class="l-ledger">
-                  <table>
-                     <caption class="l-ledger__caption">
-                        One grade, four next dates
-                     </caption>
-                     <thead>
-                        <tr>
-                           <th scope="col">Grade</th>
-                           <th scope="col">What it schedules</th>
-                           <th scope="col">Ease</th>
-                        </tr>
-                     </thead>
-                     <tbody>
-                        <tr>
-                           <td>Again</td>
-                           <td>Back in 10 minutes, repetitions reset</td>
-                           <td>−0.20</td>
-                        </tr>
-                        <tr>
-                           <td>Hard</td>
-                           <td>A shorter step than Good</td>
-                           <td>−0.15</td>
-                        </tr>
-                        <tr>
-                           <td>Good</td>
-                           <td>1 day, then 6, then the last gap × ease</td>
-                           <td>unchanged</td>
-                        </tr>
-                        <tr>
-                           <td>Easy</td>
-                           <td>3 days, then the last gap × ease × 1.3</td>
-                           <td>+0.15</td>
-                        </tr>
-                     </tbody>
-                  </table>
-                  <p class="l-ledger__foot">
-                     Deterministic and versioned: the same card, grade, and clock always land on the
-                     same next date.
-                  </p>
+               <div class="l-loop">
+                  <div class="l-loop__copy">
+                     <p>
+                        A card you keep rating Easy drifts from a day to a week to a month. One you
+                        fumble returns in ten minutes.
+                     </p>
+                     <p>
+                        Every answer is one line in an append-only review log, and the schedule is
+                        folded back out of that log.
+                     </p>
+                  </div>
+
+                  <div class="l-ledger">
+                     <table>
+                        <caption class="l-ledger__caption">
+                           One grade, four next dates
+                        </caption>
+                        <thead>
+                           <tr>
+                              <th scope="col">Grade</th>
+                              <th scope="col">What it schedules</th>
+                              <th scope="col">Ease</th>
+                           </tr>
+                        </thead>
+                        <tbody>
+                           <tr>
+                              <td>Again</td>
+                              <td>Back in 10 minutes, repetitions reset</td>
+                              <td>−0.20</td>
+                           </tr>
+                           <tr>
+                              <td>Hard</td>
+                              <td>A shorter step than Good</td>
+                              <td>−0.15</td>
+                           </tr>
+                           <tr>
+                              <td>Good</td>
+                              <td>1 day, then 6, then the last gap × ease</td>
+                              <td>unchanged</td>
+                           </tr>
+                           <tr>
+                              <td>Easy</td>
+                              <td>3 days, then the last gap × ease × 1.3</td>
+                              <td>+0.15</td>
+                           </tr>
+                        </tbody>
+                     </table>
+                     <p class="l-ledger__foot">
+                        Deterministic and versioned: the same card, grade, and clock always land on
+                        the same next date.
+                     </p>
+                  </div>
                </div>
             </div>
          </section>
@@ -616,32 +640,40 @@
             class="l-section"
             id="yours"
          >
-            <div class="l-wrap l-owns">
-               <div class="l-owns__copy">
+            <div class="l-wrap">
+               <div class="l-section__head">
                   <h2>Yours, down to the database.</h2>
                   <p>
                      One Cloudflare Worker serves the app, the API, your images, the MCP endpoint,
-                     OAuth for ChatGPT, and the nightly cleanup. Sign in with an email link; the
-                     first account becomes the owner, and uploads sit behind an authenticated proxy.
+                     OAuth for ChatGPT, and the nightly cleanup.
                   </p>
-                  <p>No analytics vendor in the middle, no second service to pay for.</p>
                </div>
 
-               <dl class="l-specs">
-                  <dt>Storage</dt>
-                  <dd>D1 for decks, cards, and review events. R2 for images and audio.</dd>
-                  <dt>Sign-in</dt>
-                  <dd>A magic link or six-digit code by email, carried in HTTP-only cookies.</dd>
-                  <dt>Access</dt>
-                  <dd>Single tenant by default. Add an allowlist when you want company.</dd>
-                  <dt>Agents</dt>
-                  <dd>
-                     Scoped MCP keys or OAuth let Claude, Codex, or ChatGPT read due cards and write
-                     reviews.
-                  </dd>
-                  <dt>Imports</dt>
-                  <dd>A browser extension clones a Quizlet set straight into a deck.</dd>
-               </dl>
+               <div class="l-owns">
+                  <div class="l-owns__copy">
+                     <p>
+                        Sign in with an email link; the first account becomes the owner, and uploads
+                        sit behind an authenticated proxy.
+                     </p>
+                     <p>No analytics vendor in the middle, no second service to pay for.</p>
+                  </div>
+
+                  <dl class="l-specs">
+                     <dt>Storage</dt>
+                     <dd>D1 for decks, cards, and review events. R2 for images and audio.</dd>
+                     <dt>Sign-in</dt>
+                     <dd>A magic link or six-digit code by email, carried in HTTP-only cookies.</dd>
+                     <dt>Access</dt>
+                     <dd>Single tenant by default. Add an allowlist when you want company.</dd>
+                     <dt>Agents</dt>
+                     <dd>
+                        Scoped MCP keys or OAuth let Claude, Codex, or ChatGPT read due cards and
+                        write reviews.
+                     </dd>
+                     <dt>Imports</dt>
+                     <dd>A browser extension clones a Quizlet set straight into a deck.</dd>
+                  </dl>
+               </div>
             </div>
          </section>
 
@@ -759,17 +791,26 @@
                      data-caption="Home. Today’s due pile, your streak, and the next session on one screen."
                      aria-label="Open the home screenshot full size"
                   >
-                     <span class="l-laptop__screen">
-                        <img
-                           src="%%BASE%%/assets/media/screenshots/dashboard.png"
-                           alt="Takhtabush home screen with due counts, streak, and deck list"
-                           loading="lazy"
-                        />
+                     <span class="l-laptop__device">
+                        <span class="l-laptop__screen">
+                           <img
+                              class="l-shot-clean"
+                              src="%%BASE%%/assets/media/screenshots/dashboard.png"
+                              alt="Takhtabush home screen in the clean theme"
+                              loading="lazy"
+                           />
+                           <img
+                              class="l-shot-pixel"
+                              src="%%BASE%%/assets/media/screenshots/dashboard-pixel.png"
+                              alt="Takhtabush home screen in the arcade pixel theme"
+                              loading="lazy"
+                           />
+                        </span>
+                        <span
+                           class="l-laptop__base"
+                           aria-hidden="true"
+                        ></span>
                      </span>
-                     <span
-                        class="l-laptop__base"
-                        aria-hidden="true"
-                     ></span>
                      <span class="l-laptop__caption">
                         <b>Home</b>
                         Today’s due pile, your streak, and the next session on one screen.
@@ -783,17 +824,26 @@
                      data-caption="Study. Reveal, grade, repeat. The card stays put until you have graded it."
                      aria-label="Open the study screenshot full size"
                   >
-                     <span class="l-laptop__screen">
-                        <img
-                           src="%%BASE%%/assets/media/screenshots/study.png"
-                           alt="A flashcard session with the answer revealed"
-                           loading="lazy"
-                        />
+                     <span class="l-laptop__device">
+                        <span class="l-laptop__screen">
+                           <img
+                              class="l-shot-clean"
+                              src="%%BASE%%/assets/media/screenshots/study.png"
+                              alt="A flashcard study session in the clean theme"
+                              loading="lazy"
+                           />
+                           <img
+                              class="l-shot-pixel"
+                              src="%%BASE%%/assets/media/screenshots/study-pixel.png"
+                              alt="A flashcard study session in the arcade pixel theme"
+                              loading="lazy"
+                           />
+                        </span>
+                        <span
+                           class="l-laptop__base"
+                           aria-hidden="true"
+                        ></span>
                      </span>
-                     <span
-                        class="l-laptop__base"
-                        aria-hidden="true"
-                     ></span>
                      <span class="l-laptop__caption">
                         <b>Study</b>
                         Reveal, grade, repeat. The card stays put until you have graded it.
@@ -807,17 +857,26 @@
                      data-caption="Progress. Accuracy, a two-week forecast, and the cards costing you the most."
                      aria-label="Open the progress screenshot full size"
                   >
-                     <span class="l-laptop__screen">
-                        <img
-                           src="%%BASE%%/assets/media/screenshots/stats.png"
-                           alt="Statistics page with accuracy, due forecast, and weakest cards"
-                           loading="lazy"
-                        />
+                     <span class="l-laptop__device">
+                        <span class="l-laptop__screen">
+                           <img
+                              class="l-shot-clean"
+                              src="%%BASE%%/assets/media/screenshots/stats.png"
+                              alt="Progress statistics in the clean theme"
+                              loading="lazy"
+                           />
+                           <img
+                              class="l-shot-pixel"
+                              src="%%BASE%%/assets/media/screenshots/stats-pixel.png"
+                              alt="Progress statistics in the arcade pixel theme"
+                              loading="lazy"
+                           />
+                        </span>
+                        <span
+                           class="l-laptop__base"
+                           aria-hidden="true"
+                        ></span>
                      </span>
-                     <span
-                        class="l-laptop__base"
-                        aria-hidden="true"
-                     ></span>
                      <span class="l-laptop__caption">
                         <b>Progress</b>
                         Accuracy, a two-week forecast, and the cards costing you the most.

@@ -28,9 +28,7 @@
    margin-bottom: clamp(28px, 4vw, 44px);
 }
 
-.l-section__head h2,
-.l-loop h2,
-.l-owns h2 {
+.l-section__head h2 {
    margin: 0 0 12px;
    font-family: var(--l-font);
    font-size: clamp(1.55rem, 3.4vw, 2.35rem);
@@ -39,8 +37,6 @@
 }
 
 [data-ui='pixel'] .l-section__head h2,
-[data-ui='pixel'] .l-loop h2,
-[data-ui='pixel'] .l-owns h2,
 [data-ui='pixel'] .l-hero__title,
 [data-ui='pixel'] .l-paths__title {
    font-family: var(--l-pixel);
@@ -49,9 +45,7 @@
    font-weight: 400;
 }
 
-[data-ui='pixel'] .l-section__head h2,
-[data-ui='pixel'] .l-loop h2,
-[data-ui='pixel'] .l-owns h2 {
+[data-ui='pixel'] .l-section__head h2 {
    font-size: clamp(0.95rem, 2.1vw, 1.35rem);
 }
 
@@ -350,10 +344,6 @@
    margin-top: 12px;
 }
 
-.l-demo__grades[hidden] {
-   display: none;
-}
-
 .l-grade {
    display: flex;
    flex-direction: column;
@@ -367,6 +357,13 @@
    font: inherit;
    text-align: left;
    cursor: pointer;
+}
+
+/* Grades are always visible so the panel keeps its height; they wake up on reveal. */
+.l-grade:disabled {
+   opacity: 0.5;
+   cursor: default;
+   pointer-events: none;
 }
 
 .l-grade:hover {
@@ -429,9 +426,10 @@
 .l-demo__result {
    display: flex;
    flex-wrap: wrap;
-   align-items: baseline;
+   align-items: center;
    justify-content: space-between;
    gap: 4px 12px;
+   min-height: 48px;
    margin-top: 12px;
    padding: 9px 12px;
    border-radius: var(--l-radius-sm);
@@ -441,8 +439,8 @@
    color: var(--l-fg-muted);
 }
 
-.l-demo__result[hidden] {
-   display: none;
+.l-demo__hint {
+   color: var(--l-fg-faint);
 }
 
 .l-demo__result strong {
@@ -1218,6 +1216,7 @@
    gap: clamp(18px, 2.8vw, 36px);
    align-items: start;
    padding: clamp(16px, 3vw, 34px) 0 8px;
+   perspective: 1600px;
 }
 
 /* Floating laptops: each one sits at its own height and tilt, so the row
@@ -1259,6 +1258,12 @@
    transform: translateY(calc(var(--shift) - 8px)) rotate(0deg);
 }
 
+/* The device turns in 3D while the caption stays flat underneath it. */
+.l-laptop__device {
+   display: block;
+   transform-style: preserve-3d;
+}
+
 .l-laptop__screen {
    position: relative;
    display: block;
@@ -1267,6 +1272,19 @@
    border-radius: 14px 14px 4px 4px;
    background: #1b2228;
    box-shadow: 0 30px 55px -34px rgba(0, 0, 0, 0.95);
+}
+
+/* One image per skin; CSS swaps them so the frame never shows the wrong one. */
+.l-laptop__screen .l-shot-pixel {
+   display: none;
+}
+
+[data-ui='pixel'] .l-laptop__screen .l-shot-clean {
+   display: none;
+}
+
+[data-ui='pixel'] .l-laptop__screen .l-shot-pixel {
+   display: block;
 }
 
 /* The camera dot on the bezel. */
@@ -1376,6 +1394,46 @@
    font-size: 0.55rem;
    line-height: 2;
    font-weight: 400;
+}
+
+/* Scroll-linked turn: the outer laptops start angled in toward the middle and
+   rotate out to face the reader as the gallery scrolls into place. Browsers
+   without view() timelines just show the settled laptops. */
+@supports (animation-timeline: view()) {
+   @media (prefers-reduced-motion: no-preference) and (min-width: 1001px) {
+      .l-laptop__device {
+         animation: laptop-turn linear both;
+         animation-timeline: view();
+         animation-range: entry 0% cover 48%;
+      }
+
+      .l-laptop:nth-child(1) .l-laptop__device {
+         --turn: 32deg;
+         animation-range: entry 0% cover 42%;
+      }
+
+      .l-laptop:nth-child(2) .l-laptop__device {
+         --turn: 0deg;
+         animation-range: entry 2% cover 46%;
+      }
+
+      .l-laptop:nth-child(3) .l-laptop__device {
+         --turn: -32deg;
+         animation-range: entry 4% cover 52%;
+      }
+   }
+}
+
+@keyframes laptop-turn {
+   from {
+      opacity: 0.35;
+      transform: perspective(1300px) translate3d(0, 48px, -90px) rotateX(10deg)
+         rotateY(var(--turn, 0deg)) scale(0.9);
+   }
+   to {
+      opacity: 1;
+      transform: perspective(1300px) translate3d(0, 0, 0) rotateX(0deg) rotateY(0deg) scale(1);
+   }
 }
 
 /* ── Lightbox ──────────────────────────────────────────────────────── */
@@ -1729,6 +1787,86 @@ html:has(.l-lightbox[open]) {
 [data-ui='pixel'] .l-paths__title {
    font-size: 0.7rem;
    line-height: 1.8;
+}
+
+/* ── Scroll rhythm ─────────────────────────────────────────────────── */
+/* Proximity snap nudges each section's top under the header when you land
+   near it; it never fights a tall section that needs free scrolling. */
+@media (prefers-reduced-motion: no-preference) and (min-height: 560px) {
+   html {
+      scroll-snap-type: y proximity;
+   }
+
+   .l-hero,
+   .l-section {
+      scroll-snap-align: start;
+      scroll-snap-stop: normal;
+   }
+}
+
+/* Entrance reveals. The head script adds `js-reveal` only when motion is
+   allowed, so nothing is ever hidden without JavaScript. */
+.js-reveal
+   :is(
+      .l-hero__grid > div,
+      .l-demo,
+      .l-section__head,
+      .l-loop > *,
+      .l-modes__wrap,
+      .l-cabinet,
+      .l-arcade__copy,
+      .l-owns > *,
+      .l-skins__copy,
+      .l-samples,
+      .l-gallery,
+      .l-install,
+      .l-steps,
+      .l-skins__toggle,
+      .l-paths > *
+   ) {
+   opacity: 0;
+   translate: 0 30px;
+   transition:
+      opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+      translate 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+   transition-delay: var(--reveal-delay, 0ms);
+}
+
+.js-reveal
+   :is(
+      .l-hero__grid > div,
+      .l-demo,
+      .l-section__head,
+      .l-loop > *,
+      .l-modes__wrap,
+      .l-cabinet,
+      .l-arcade__copy,
+      .l-owns > *,
+      .l-skins__copy,
+      .l-samples,
+      .l-gallery,
+      .l-install,
+      .l-steps,
+      .l-skins__toggle,
+      .l-paths > *
+   ).is-inview {
+   opacity: 1;
+   translate: 0 0;
+}
+
+.js-reveal .l-loop > :nth-child(2),
+.js-reveal .l-owns > :nth-child(2),
+.js-reveal .l-arcade__copy,
+.js-reveal .l-samples,
+.js-reveal .l-steps,
+.js-reveal .l-paths > :nth-child(2) {
+   --reveal-delay: 120ms;
+}
+
+.js-reveal .l-cabinet,
+.js-reveal .l-skins__copy,
+.js-reveal .l-install {
+   --reveal-delay: 40ms;
 }
 
 /* ── Responsive ────────────────────────────────────────────────────── */
