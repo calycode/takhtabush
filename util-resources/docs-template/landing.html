@@ -2,6 +2,7 @@
 <html
    lang="en"
    data-theme="dark"
+   data-ui="standard"
    data-manifest-version="%%MANIFEST_VERSION%%"
 >
    <head>
@@ -10,10 +11,10 @@
          name="viewport"
          content="width=device-width, initial-scale=1.0"
       />
-      <title>Takhtabush — a private flashcard workspace</title>
+      <title>Takhtabush: flashcards that remember for you</title>
       <meta
          name="description"
-         content="A self-hosted flashcard app for learners and builders: decks, six study modes, a versioned scheduler, and an MCP endpoint on one Cloudflare Worker."
+         content="A flashcard app that remembers when to show you each card again. Six study modes, an arcade for tough cards, and an AI assistant that quizzes you on any topic, self-hosted on one Cloudflare Worker."
       />
       <link
          rel="canonical"
@@ -24,17 +25,23 @@
          type="text/markdown"
          href="%%BASE%%/docs/index.md"
       />
+      <link
+         rel="alternate"
+         type="text/plain"
+         href="%%BASE%%/llms.txt"
+         title="llms.txt"
+      />
       <meta
          property="og:type"
          content="website"
       />
       <meta
          property="og:title"
-         content="Takhtabush — a private flashcard workspace"
+         content="Takhtabush: flashcards that remember for you"
       />
       <meta
          property="og:description"
-         content="A self-hosted flashcard app for learners and builders: decks, six study modes, a versioned scheduler, and an MCP endpoint on one Cloudflare Worker."
+         content="A flashcard app that remembers when to show you each card again. Six study modes, an arcade for tough cards, and an AI assistant that quizzes you on any topic, self-hosted on one Cloudflare Worker."
       />
       <meta
          property="og:url"
@@ -63,290 +70,1379 @@
          href="%%BASE%%/assets/media/apple-touch-icon.png"
       />
       <link
-         href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
+         rel="preconnect"
+         href="https://fonts.googleapis.com"
+      />
+      <link
+         rel="preconnect"
+         href="https://fonts.gstatic.com"
+         crossorigin
+      />
+      <link
+         href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap"
          rel="stylesheet"
       />
       <link
-         href="%%BASE%%/assets/docs.css"
+         href="%%BASE%%/assets/site.css"
          rel="stylesheet"
       />
+      <link
+         href="%%BASE%%/assets/landing.css"
+         rel="stylesheet"
+      />
+      <script>
+         // Apply the stored theme and skin before first paint so neither flashes.
+         (function () {
+            try {
+               var theme = localStorage.getItem('takhtabush-docs-theme');
+               document.documentElement.dataset.theme = theme === 'light' ? 'light' : 'dark';
+               var skin = localStorage.getItem('takhtabush:ui-style');
+               document.documentElement.dataset.ui = skin === 'pixel' ? 'pixel' : 'standard';
+            } catch (error) {
+               /* storage blocked: the defaults above stand */
+            }
+            try {
+               if (
+                  'IntersectionObserver' in window &&
+                  !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+               ) {
+                  document.documentElement.classList.add('js-reveal');
+               }
+            } catch (error) {
+               /* no motion setup: the page stays static */
+            }
+         })();
+      </script>
    </head>
-   <body
-      class="d-body d-body--landing"
-      data-manifest-version="%%MANIFEST_VERSION%%"
-   >
-      <header class="d-header d-header--landing">
+   <body class="l-body">
+      <a
+         class="l-skip"
+         href="#main"
+         >Skip to content</a
+      >
+
+      <header class="l-header">
          <a
-            class="d-brand"
+            class="l-brand"
             href="%%BASE%%/"
          >
             <img
                src="%%BASE%%/assets/media/logo.svg"
                alt=""
-               width="28"
-               height="28"
+               width="26"
+               height="26"
             />
-            <span class="d-brand__name">Takhtabush</span>
+            <span class="l-brand__name">Takhtabush</span>
+            <span class="l-brand__tag">self-hosted</span>
          </a>
-         <div class="d-header__spacer"></div>
-         <a
-            class="d-header__link"
-            href="%%BASE%%/docs/user/"
-            >User guide</a
+         <nav
+            class="l-header__nav"
+            aria-label="Sections"
          >
-         <a
-            class="d-header__link"
-            href="%%BASE%%/docs/developer/"
-            >Developer guide</a
-         >
-         <a
-            class="d-header__link"
-            href="https://github.com/calycode/takhtabush"
-            target="_blank"
-            rel="noopener noreferrer"
-            >GitHub</a
-         >
-         <button
-            class="d-theme"
-            type="button"
-            data-theme-toggle
-            aria-label="Toggle color theme"
-         >
-            <span data-theme-icon>◐</span>
-         </button>
-      </header>
-
-      <main class="d-landing">
-         <section class="d-hero d-hero--landing">
-            <p class="d-hero__eyebrow">Takhtabush · v%%VERSION%%</p>
-            <h1 class="d-hero__title">A quiet place to learn.</h1>
-            <p class="d-hero__lede">
-               Self-hosted flashcards for the people who use them, and a small, auditable Cloudflare
-               Worker for the people who run them. Decks, six study modes, a deterministic
-               scheduler, and an MCP endpoint — without a second service.
-            </p>
-            <div class="d-hero__actions">
-               <a
-                  class="d-btn d-btn--primary"
-                  href="%%BASE%%/docs/user/"
-                  >Open the user guide</a
-               >
-               <a
-                  class="d-btn"
-                  href="%%BASE%%/docs/developer/"
-                  >Self-host it</a
-               >
-            </div>
+            <a href="#loop">How it works</a>
+            <a href="#modes">Modes</a>
+            <a href="#arcade">Arcade</a>
+            <a href="#agent">Assistant</a>
+            <a href="#yours">Yours</a>
+            <a href="#selfhost">Self-host</a>
+            <a href="%%BASE%%/docs/">Docs</a>
+         </nav>
+         <div class="l-header__tools">
             <div
-               class="d-install"
+               class="l-skin"
                role="group"
-               aria-label="Quick start command"
+               aria-label="Interface style"
             >
-               <div class="d-install__dots"><span></span><span></span><span></span></div>
-               <code
-                  >git clone https://github.com/calycode/takhtabush.git<br />cd takhtabush
-                  &amp;&amp; pnpm install &amp;&amp; pnpm db:migrate:local &amp;&amp; pnpm dev</code
-               >
                <button
-                  class="d-install__copy"
                   type="button"
-                  data-copy-install
-                  aria-label="Copy quick start command"
+                  data-skin-value="standard"
+                  aria-pressed="true"
                >
-                  copy
+                  Clean
+               </button>
+               <button
+                  type="button"
+                  data-skin-value="pixel"
+                  aria-pressed="false"
+               >
+                  Arcade
                </button>
             </div>
-            <div class="d-hero__shot">
-               <img
-                  src="%%BASE%%/assets/media/screenshots/dashboard.png"
-                  alt="Takhtabush dashboard with decks and study sessions"
-               />
-            </div>
-         </section>
-
-         <section
-            class="d-paths"
-            aria-label="Choose your path"
-         >
-            <a
-               class="d-path"
-               href="%%BASE%%/docs/user/"
+            <div
+               class="l-skin l-skin--icons"
+               role="group"
+               aria-label="Color theme"
             >
-               <span class="d-path__eyebrow">For learners</span>
-               <h2 class="d-path__title">Study your decks</h2>
-               <p class="d-path__body">
-                  Sign in, build or import decks, study with six modes, and read your progress. No
-                  setup, no infrastructure, no developer vocabulary.
-               </p>
-               <span class="d-path__cta">Open the user guide →</span>
-            </a>
-            <a
-               class="d-path"
-               href="%%BASE%%/docs/developer/"
+               <button
+                  type="button"
+                  data-theme-value="light"
+                  aria-pressed="false"
+                  aria-label="Light theme"
+                  title="Light theme"
+               >
+                  <span aria-hidden="true">☀</span>
+               </button>
+               <button
+                  type="button"
+                  data-theme-value="dark"
+                  aria-pressed="true"
+                  aria-label="Dark theme"
+                  title="Dark theme"
+               >
+                  <span aria-hidden="true">☾</span>
+               </button>
+            </div>
+         </div>
+      </header>
+
+      <main id="main">
+         <section class="l-hero">
+            <div
+               class="l-art l-art--hero"
+               aria-hidden="true"
             >
-               <span class="d-path__eyebrow">For builders</span>
-               <h2 class="d-path__title">Self-host or contribute</h2>
-               <p class="d-path__body">
-                  Deploy one Worker, configure D1 and R2, run the scheduler, connect agents over
-                  MCP, and audit the system. Architecture and reference included.
-               </p>
-               <span class="d-path__cta">Open the developer guide →</span>
-            </a>
-         </section>
-
-         <section
-            class="d-feature-group"
-            aria-label="For learners"
-         >
-            <div class="d-feature-group__head">
-               <span class="d-path__eyebrow">For learners</span>
-               <h2>Built around the study session</h2>
-               <p>Everything in the app points at one thing: getting the next card right.</p>
-            </div>
-            <div class="d-features">
-               <article class="d-feature">
-                  <h3>Decks that stay readable</h3>
-                  <p>
-                     Markdown definitions, images, audio, tags, folders, import, and export. The
-                     deck table stays scannable.
-                  </p>
-               </article>
-               <article class="d-feature">
-                  <h3>Six study modes</h3>
-                  <p>
-                     Flashcards, multiple choice, typed, cloze, two matching layouts, and mixed. The
-                     launcher only offers what the deck supports.
-                  </p>
-               </article>
-               <article class="d-feature">
-                  <h3>Progress you can act on</h3>
-                  <p>
-                     Accuracy, due counts, a two-week schedule, and the weakest cards first. The
-                     stats page tells you what to study next.
-                  </p>
-               </article>
-            </div>
-         </section>
-
-         <section
-            class="d-feature-group"
-            aria-label="For builders"
-         >
-            <div class="d-feature-group__head">
-               <span class="d-path__eyebrow">For builders</span>
-               <h2>One Worker, no hidden service</h2>
-               <p>
-                  The SPA, API, media proxy, MCP endpoint, OAuth provider, and cron job deploy
-                  together.
-               </p>
-            </div>
-            <div class="d-features">
-               <article class="d-feature">
-                  <h3>A scheduler you can audit</h3>
-                  <p>
-                     SM-2-inspired, deterministic, and versioned. Review events are append-only;
-                     learning state is derived and rebuildable.
-                  </p>
-               </article>
-               <article class="d-feature">
-                  <h3>MCP for agents</h3>
-                  <p>
-                     Curated tools, scoped API keys, OAuth for ChatGPT, and an audit row for every
-                     write. No arbitrary code execution.
-                  </p>
-               </article>
-               <article class="d-feature">
-                  <h3>Single tenant by default</h3>
-                  <p>
-                     The first account is the owner. Allow a small group with an allowlist, or pin
-                     the owner address from the start.
-                  </p>
-               </article>
-            </div>
-         </section>
-
-         <section
-            class="d-screens"
-            aria-label="Screenshots"
-         >
-            <div class="d-screens__head">
-               <h2>See it before you deploy it</h2>
-               <p>
-                  Light and dark themes, keyboard-first study, and a dashboard that tells you what
-                  is due.
-               </p>
-            </div>
-            <div class="d-screens__grid">
-               <figure class="d-screen">
-                  <img
-                     src="%%BASE%%/assets/media/screenshots/deck.png"
-                     alt="Deck view with Markdown definitions, tags, and card types"
-                  />
-                  <figcaption>
-                     Deck view — Markdown definitions, tags, and type-aware cards.
-                  </figcaption>
-               </figure>
-               <figure class="d-screen">
-                  <img
-                     src="%%BASE%%/assets/media/screenshots/study.png"
-                     alt="A flashcard study session with the answer revealed"
-                  />
-                  <figcaption>
-                     Study — reveal, grade, repeat. Keys 1–4 grade; Space reveals.
-                  </figcaption>
-               </figure>
-               <figure class="d-screen">
-                  <img
-                     src="%%BASE%%/assets/media/screenshots/stats.png"
-                     alt="Study statistics with accuracy, due counts, and card accuracy"
-                  />
-                  <figcaption>
-                     Statistics — accuracy, due counts, schedule, and the weakest cards.
-                  </figcaption>
-               </figure>
-            </div>
-         </section>
-
-         <section class="d-cta">
-            <h2>Start with the guide that fits</h2>
-            <p>
-               Both paths lead to the same app. Pick the one that matches what you are doing today.
-            </p>
-            <div class="d-hero__actions">
-               <a
-                  class="d-btn d-btn--primary"
-                  href="%%BASE%%/docs/user/"
-                  >I'm here to study</a
+               <svg
+                  viewBox="0 0 1440 900"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  preserveAspectRatio="xMidYMid slice"
                >
-               <a
-                  class="d-btn"
-                  href="%%BASE%%/docs/developer/"
-                  >I'm here to self-host</a
+                  <g
+                     stroke="currentColor"
+                     stroke-width="1.4"
+                  >
+                     <circle
+                        cx="1040"
+                        cy="430"
+                        r="200"
+                        opacity="0.55"
+                     />
+                     <circle
+                        cx="1040"
+                        cy="430"
+                        r="330"
+                        stroke-dasharray="3 11"
+                        opacity="0.5"
+                     />
+                     <circle
+                        cx="1040"
+                        cy="430"
+                        r="480"
+                        stroke-dasharray="1 15"
+                        opacity="0.45"
+                     />
+                     <circle
+                        cx="1040"
+                        cy="430"
+                        r="474"
+                        stroke-width="14"
+                        stroke-dasharray="2 122"
+                        opacity="0.35"
+                     />
+                     <path
+                        d="M1040 8v844M610 430h820"
+                        opacity="0.25"
+                     />
+                     <path
+                        d="M-40 700C220 640 340 700 520 560S760 320 900 250"
+                        stroke-dasharray="2 10"
+                        opacity="0.45"
+                     />
+                     <path
+                        d="M-20 790C260 730 420 780 640 640"
+                        opacity="0.3"
+                     />
+                     <rect
+                        x="626"
+                        y="282"
+                        width="42"
+                        height="56"
+                        rx="7"
+                        transform="rotate(-16 647 310)"
+                        opacity="0.65"
+                     />
+                     <rect
+                        x="1318"
+                        y="560"
+                        width="42"
+                        height="56"
+                        rx="7"
+                        transform="rotate(12 1339 588)"
+                        opacity="0.55"
+                     />
+                     <rect
+                        x="864"
+                        y="84"
+                        width="32"
+                        height="42"
+                        rx="6"
+                        transform="rotate(9 880 105)"
+                        opacity="0.5"
+                     />
+                     <rect
+                        x="1178"
+                        y="146"
+                        width="38"
+                        height="50"
+                        rx="7"
+                        transform="rotate(26 1197 171)"
+                        opacity="0.6"
+                     />
+                  </g>
+                  <g
+                     class="l-art-accent"
+                     fill="currentColor"
+                  >
+                     <rect
+                        x="486"
+                        y="430"
+                        width="46"
+                        height="60"
+                        rx="8"
+                        transform="rotate(-8 509 460)"
+                     />
+                     <circle
+                        cx="1040"
+                        cy="430"
+                        r="6"
+                     />
+                     <rect
+                        x="1230"
+                        y="690"
+                        width="30"
+                        height="40"
+                        rx="6"
+                        transform="rotate(-22 1245 710)"
+                        opacity="0.8"
+                     />
+                     <circle
+                        cx="736"
+                        cy="196"
+                        r="4"
+                     />
+                     <circle
+                        cx="1376"
+                        cy="356"
+                        r="4"
+                     />
+                  </g>
+                  <g
+                     stroke="currentColor"
+                     stroke-width="1.4"
+                     stroke-dasharray="4 7"
+                     opacity="0.4"
+                  >
+                     <path d="M536 470C650 470 720 380 790 330" />
+                     <path d="M1040 230C1120 214 1160 190 1186 170" />
+                     <path d="M1260 700C1340 660 1372 600 1376 560" />
+                  </g>
+               </svg>
+            </div>
+            <div class="l-wrap l-hero__grid">
+               <div>
+                  <h1 class="l-hero__title">
+                     Flashcards that know what you are <em>about to forget</em>.
+                  </h1>
+                  <p class="l-hero__lede">
+                     Every flashcard app gives you a deck. Takhtabush decides which card to show you
+                     next. Try the demo: answer the card, rate how well you knew it, and watch its
+                     next review date move. You bring the cards; Takhtabush remembers when to bring
+                     them back.
+                  </p>
+                  <div class="l-hero__actions">
+                     <a
+                        class="l-btn l-btn--primary"
+                        href="#demo"
+                        >Try the card demo</a
+                     >
+                     <a
+                        class="l-btn l-btn--ghost"
+                        href="#selfhost"
+                        >Self-host it</a
+                     >
+                  </div>
+               </div>
+
+               <aside
+                  class="l-demo"
+                  id="demo"
+                  data-demo
+                  aria-label="Flashcard demo"
                >
+                  <div class="l-demo__bar">
+                     <span
+                        class="l-demo__dot"
+                        aria-hidden="true"
+                     ></span>
+                     <b>Roman Daily Life</b>
+                     <span>· 10 cards</span>
+                     <span class="l-demo__pill"><span data-demo-due-count>5</span> due</span>
+                  </div>
+                  <div class="l-demo__body">
+                     <div class="l-demo__meta">
+                        <span
+                           class="l-chip"
+                           data-demo-phase
+                           >new</span
+                        >
+                        <span data-demo-index>1 / 10</span>
+                        <span class="l-demo__redo"><span data-demo-due>due now</span></span>
+                     </div>
+                     <div class="l-flash">
+                        <p
+                           class="l-flash__tag"
+                           data-demo-tag
+                        >
+                           architecture
+                        </p>
+                        <p
+                           class="l-flash__front"
+                           data-demo-front
+                        >
+                           tablinum
+                        </p>
+                        <p
+                           class="l-flash__back"
+                           data-demo-back
+                           hidden
+                        >
+                           The study off the atrium where a Roman household kept its records,
+                           accounts, and archives. This app is named after it.
+                        </p>
+                        <div class="l-flash__foot">
+                           <span>ease <b data-demo-ease>2.50</b></span>
+                           <button
+                              class="l-btn l-btn--primary"
+                              type="button"
+                              data-demo-reveal
+                           >
+                              Reveal answer <kbd>Space</kbd>
+                           </button>
+                        </div>
+                     </div>
+                     <div
+                        class="l-demo__grades"
+                        data-demo-grades
+                        role="group"
+                        aria-label="Rate your answer"
+                        tabindex="-1"
+                     >
+                        <button
+                           class="l-grade"
+                           type="button"
+                           data-grade="again"
+                           disabled
+                        >
+                           <span class="l-grade__label">Again</span>
+                           <span class="l-grade__meta"
+                              ><kbd>1</kbd><span data-grade-interval>10m</span></span
+                           >
+                        </button>
+                        <button
+                           class="l-grade"
+                           type="button"
+                           data-grade="hard"
+                           disabled
+                        >
+                           <span class="l-grade__label">Hard</span>
+                           <span class="l-grade__meta"
+                              ><kbd>2</kbd><span data-grade-interval>12h</span></span
+                           >
+                        </button>
+                        <button
+                           class="l-grade"
+                           type="button"
+                           data-grade="good"
+                           disabled
+                        >
+                           <span class="l-grade__label">Good</span>
+                           <span class="l-grade__meta"
+                              ><kbd>3</kbd><span data-grade-interval>1d</span></span
+                           >
+                        </button>
+                        <button
+                           class="l-grade"
+                           type="button"
+                           data-grade="easy"
+                           disabled
+                        >
+                           <span class="l-grade__label">Easy</span>
+                           <span class="l-grade__meta"
+                              ><kbd>4</kbd><span data-grade-interval>3d</span></span
+                           >
+                        </button>
+                     </div>
+                     <div
+                        class="l-demo__result"
+                        data-demo-result
+                        aria-live="polite"
+                     >
+                        <span class="l-demo__hint"
+                           >Reveal the card, then rate it. Its next review date lands here.</span
+                        >
+                     </div>
+                     <div class="l-forecast">
+                        <div class="l-forecast__head">
+                           <span>Next 14 days</span>
+                           <button
+                              class="l-textbtn"
+                              type="button"
+                              data-demo-reset
+                           >
+                              restart deck
+                           </button>
+                        </div>
+                        <div
+                           class="l-forecast__plot"
+                           data-demo-forecast
+                           role="img"
+                           aria-label="Cards due over the next 14 days"
+                        ></div>
+                        <div class="l-forecast__axis">
+                           <span>today</span>
+                           <span>+13d</span>
+                        </div>
+                     </div>
+                  </div>
+                  <div class="l-demo__foot">
+                     <span>scheduler v2 · the same code the app runs</span>
+                  </div>
+               </aside>
+            </div>
+         </section>
+
+         <section
+            class="l-section"
+            id="loop"
+         >
+            <div
+               class="l-art l-art--loop"
+               aria-hidden="true"
+            >
+               <svg
+                  viewBox="0 0 1200 500"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  preserveAspectRatio="xMidYMax meet"
+               >
+                  <g
+                     stroke="currentColor"
+                     stroke-width="1.4"
+                  >
+                     <path
+                        d="M40 440h1120"
+                        opacity="0.45"
+                     />
+                     <path
+                        d="M40 440v-18M340 440v-18M560 440v-18M780 440v-18M1040 440v-18"
+                        opacity="0.5"
+                     />
+                     <path
+                        d="M60 428C260 420 360 396 480 340S700 200 860 132 1060 78 1150 64"
+                        opacity="0.7"
+                     />
+                     <path
+                        d="M60 470C300 466 470 438 640 360S960 190 1150 120"
+                        stroke-dasharray="2 10"
+                        opacity="0.4"
+                     />
+                     <rect
+                        x="624"
+                        y="372"
+                        width="34"
+                        height="44"
+                        rx="6"
+                        transform="rotate(-10 641 394)"
+                        opacity="0.5"
+                     />
+                  </g>
+                  <g
+                     class="l-art-accent"
+                     fill="currentColor"
+                  >
+                     <circle
+                        cx="60"
+                        cy="428"
+                        r="6"
+                     />
+                     <circle
+                        cx="480"
+                        cy="340"
+                        r="6"
+                     />
+                     <circle
+                        cx="860"
+                        cy="132"
+                        r="6"
+                     />
+                  </g>
+                  <g
+                     fill="currentColor"
+                     opacity="0.7"
+                  >
+                     <circle
+                        cx="220"
+                        cy="420"
+                        r="4"
+                     />
+                     <circle
+                        cx="700"
+                        cy="225"
+                        r="4"
+                     />
+                     <circle
+                        cx="1010"
+                        cy="95"
+                        r="4"
+                     />
+                  </g>
+                  <g
+                     fill="currentColor"
+                     font-size="13"
+                     opacity="0.75"
+                  >
+                     <text
+                        x="56"
+                        y="486"
+                     >
+                        10m
+                     </text>
+                     <text
+                        x="214"
+                        y="486"
+                     >
+                        1d
+                     </text>
+                     <text
+                        x="474"
+                        y="486"
+                     >
+                        6d
+                     </text>
+                     <text
+                        x="748"
+                        y="486"
+                     >
+                        15d
+                     </text>
+                     <text
+                        x="1064"
+                        y="486"
+                     >
+                        38d
+                     </text>
+                  </g>
+                  <g
+                     fill="currentColor"
+                     opacity="0.22"
+                  >
+                     <rect
+                        x="1042"
+                        y="392"
+                        width="16"
+                        height="48"
+                        rx="2"
+                     />
+                     <rect
+                        x="1068"
+                        y="356"
+                        width="16"
+                        height="84"
+                        rx="2"
+                     />
+                     <rect
+                        x="1094"
+                        y="300"
+                        width="16"
+                        height="140"
+                        rx="2"
+                     />
+                     <rect
+                        x="1120"
+                        y="226"
+                        width="16"
+                        height="214"
+                        rx="2"
+                     />
+                  </g>
+               </svg>
+            </div>
+            <div class="l-wrap">
+               <div class="l-section__head">
+                  <h2>What just happened to that card?</h2>
+                  <p>
+                     The app just worked out when you will see that card again. Your answer moved
+                     two things: the next date, and an <strong>ease factor</strong> that sets how
+                     fast the gaps between reviews grow.
+                  </p>
+               </div>
+
+               <div class="l-loop">
+                  <div class="l-loop__copy">
+                     <p>
+                        A card you keep rating Easy drifts from a day to a week to a month. One you
+                        get wrong comes back in ten minutes.
+                     </p>
+                     <p>
+                        Every answer is saved, so your schedule can always be rebuilt from your
+                        history. You never have to remember when to review.
+                     </p>
+                  </div>
+
+                  <div class="l-ledger">
+                     <table>
+                        <caption class="l-ledger__caption">
+                           One grade, four next dates
+                        </caption>
+                        <thead>
+                           <tr>
+                              <th scope="col">Grade</th>
+                              <th scope="col">When it comes back</th>
+                              <th scope="col">Ease change</th>
+                           </tr>
+                        </thead>
+                        <tbody>
+                           <tr>
+                              <td>Again</td>
+                              <td>Back in 10 minutes, progress resets</td>
+                              <td>−0.20</td>
+                           </tr>
+                           <tr>
+                              <td>Hard</td>
+                              <td>A shorter step than Good</td>
+                              <td>−0.15</td>
+                           </tr>
+                           <tr>
+                              <td>Good</td>
+                              <td>1 day, then 6, then grows by your ease</td>
+                              <td>unchanged</td>
+                           </tr>
+                           <tr>
+                              <td>Easy</td>
+                              <td>3 days, then grows faster</td>
+                              <td>+0.15</td>
+                           </tr>
+                        </tbody>
+                     </table>
+                     <p class="l-ledger__foot">
+                        Predictable by design: the same card, answer, and day always give the same
+                        next date, and any change to the maths gets a new version.
+                     </p>
+                  </div>
+               </div>
+            </div>
+         </section>
+
+         <section
+            class="l-section"
+            id="modes"
+         >
+            <div class="l-wrap">
+               <div class="l-section__head">
+                  <h2>The same card, asked six ways.</h2>
+                  <p>
+                     Recognising an answer is easier than recalling it. Mix the six study modes
+                     however you like: they all update the same card history, and the app only
+                     offers modes your cards can handle.
+                  </p>
+               </div>
+
+               <div class="l-modes__wrap">
+                  <table class="l-modes">
+                     <thead>
+                        <tr>
+                           <th scope="col">Mode</th>
+                           <th scope="col">What it asks</th>
+                           <th scope="col">What it trains</th>
+                        </tr>
+                     </thead>
+                     <tbody>
+                        <tr>
+                           <td>Flashcards</td>
+                           <td>Read the prompt, answer in your head, reveal, and rate yourself.</td>
+                           <td>Remembering without clues</td>
+                        </tr>
+                        <tr>
+                           <td>Multiple choice</td>
+                           <td>
+                              Pick from a set of options; the wrong answers come from your own deck.
+                           </td>
+                           <td>Spotting the answer quickly</td>
+                        </tr>
+                        <tr>
+                           <td>Typed answer</td>
+                           <td>Type the answer and the app checks it against your definition.</td>
+                           <td>Producing the answer from scratch</td>
+                        </tr>
+                        <tr>
+                           <td>Fill in the blank</td>
+                           <td>A word is hidden in a sentence; you fill it in.</td>
+                           <td>Words in context</td>
+                        </tr>
+                        <tr>
+                           <td>Matching</td>
+                           <td>Match pairs in two columns, or pick a partner from options.</td>
+                           <td>Making connections fast</td>
+                        </tr>
+                        <tr>
+                           <td>Mixed</td>
+                           <td>The app picks a mode per card.</td>
+                           <td>A bit of everything, so no single mode skews your progress</td>
+                        </tr>
+                     </tbody>
+                  </table>
+               </div>
+            </div>
+         </section>
+
+         <section
+            class="l-section"
+            id="arcade"
+         >
+            <div class="l-wrap">
+               <div class="l-section__head">
+                  <h2>And when it comes back as a boss.</h2>
+                  <p>
+                     When you want a little extra pressure, the arcade turns the same deck into a
+                     game. It is on by default and easy to hide in Settings.
+                  </p>
+               </div>
+
+               <div class="l-arcade__grid">
+                  <div
+                     class="l-cabinet"
+                     data-boss
+                     data-state="fighting"
+                  >
+                     <div class="l-cabinet__marquee">
+                        <p class="l-cabinet__title">TAKHTABUSH ARCADE</p>
+                        <span class="l-cabinet__status">BOSS FIGHT · WEAK CARDS</span>
+                     </div>
+                     <div class="l-cabinet__screen">
+                        <div class="l-boss">
+                           <div class="l-boss__head">
+                              <span
+                                 class="l-boss__combo"
+                                 data-boss-combo
+                                 >COMBO x1</span
+                              >
+                              <span
+                                 class="l-boss__hearts"
+                                 data-boss-hearts
+                                 role="img"
+                                 aria-label="Lives: 3 of 3"
+                              >
+                                 <span data-boss-life>♥</span>
+                                 <span data-boss-life>♥</span>
+                                 <span data-boss-life>♥</span>
+                              </span>
+                           </div>
+                           <div class="l-boss__enemy">lararium · Lv.2</div>
+                           <div
+                              class="l-boss__hp"
+                              data-boss-hp
+                              role="img"
+                              aria-label="Boss HP: 5 of 5"
+                           >
+                              <span data-filled="true"></span>
+                              <span data-filled="true"></span>
+                              <span data-filled="true"></span>
+                              <span data-filled="true"></span>
+                              <span data-filled="true"></span>
+                           </div>
+                           <p class="l-boss__question">What is a lararium?</p>
+                           <div class="l-boss__options">
+                              <button
+                                 class="l-boss__option"
+                                 type="button"
+                                 data-boss-option="0"
+                              >
+                                 A basin that catches rainwater
+                              </button>
+                              <button
+                                 class="l-boss__option"
+                                 type="button"
+                                 data-boss-option="1"
+                              >
+                                 A three-couch dining room
+                              </button>
+                              <button
+                                 class="l-boss__option"
+                                 type="button"
+                                 data-boss-option="2"
+                              >
+                                 A shrine to the household gods
+                              </button>
+                              <button
+                                 class="l-boss__option"
+                                 type="button"
+                                 data-boss-option="3"
+                              >
+                                 An apartment block for renters
+                              </button>
+                           </div>
+                           <p
+                              class="l-boss__log"
+                              data-boss-log
+                              aria-live="polite"
+                           >
+                              A tough card blocks the path. Pick the right answer to chip its HP.
+                           </p>
+                           <div class="l-boss__actions">
+                              <button
+                                 class="l-boss__reset"
+                                 type="button"
+                                 data-boss-reset
+                              >
+                                 INSERT COIN
+                              </button>
+                           </div>
+                        </div>
+                     </div>
+                     <div class="l-cabinet__panel">
+                        <div
+                           class="l-cabinet__sticks"
+                           aria-hidden="true"
+                        >
+                           <span></span><span></span><span></span>
+                        </div>
+                        <div class="l-cabinet__coin">
+                           <span>1P ONLY</span>
+                           <b>INSERT COIN</b>
+                        </div>
+                     </div>
+                  </div>
+
+                  <div class="l-arcade__copy">
+                     <div class="l-arcade__modes">
+                        <article class="l-arcade__mode">
+                           <h3>Survival</h3>
+                           <p>
+                              Three lives, a combo counter, and a set of cards to clear. Misses cost
+                              a heart.
+                           </p>
+                        </article>
+                        <article class="l-arcade__mode">
+                           <h3>Boss fight</h3>
+                           <p>
+                              Your weakest cards become bosses with a few hit points. Answer
+                              correctly to wear them down.
+                           </p>
+                        </article>
+                     </div>
+                     <p class="l-pull">
+                        Every hit and miss still counts as a normal review.
+                        <span>A fun ten minutes also keeps your real schedule up to date.</span>
+                     </p>
+                  </div>
+               </div>
+            </div>
+         </section>
+
+         <section
+            class="l-section l-section--agent"
+            id="agent"
+         >
+            <div class="l-wrap">
+               <div class="l-section__head">
+                  <h2>Quiz me on anything.</h2>
+                  <p>
+                     Connect Takhtabush to ChatGPT, Claude, or Codex once, then just ask. It can
+                     write a deck on whatever you are studying and quiz you on it without leaving
+                     the chat.
+                  </p>
+               </div>
+
+               <div class="l-agent">
+                  <div class="l-agent__copy">
+                     <ul class="l-agent__points">
+                        <li>
+                           <b>Connect once.</b>
+                           ChatGPT connects with your Takhtabush sign-in. Claude, Codex, and scripts
+                           use an API key from the <code>/mcp</code> page.
+                        </li>
+                        <li>
+                           <b>Ask for a deck on any topic.</b>
+                           Say something like “Make me a deck on the Roman house.” New cards appear
+                           in your app straight away, ready to edit or study.
+                        </li>
+                        <li>
+                           <b>Practice in the chat.</b>
+                           ChatGPT drops a study card right into the conversation. Every answer
+                           counts toward your normal review schedule.
+                        </li>
+                     </ul>
+                     <div class="l-hero__actions">
+                        <a
+                           class="l-btn l-btn--primary"
+                           href="%%BASE%%/docs/user/ai-assistant"
+                           >Set up your assistant</a
+                        >
+                     </div>
+                  </div>
+
+                  <figure
+                     class="l-chat"
+                     aria-label="Example chat with an AI assistant"
+                  >
+                     <div class="l-chat__bar">
+                        <span
+                           class="l-chat__dot"
+                           aria-hidden="true"
+                        ></span>
+                        <span>example conversation</span>
+                        <span class="l-chat__tag">takhtabush connected</span>
+                     </div>
+                     <div class="l-chat__body">
+                        <p class="l-chat__msg l-chat__msg--user">
+                           Make me a 12-card deck on the Roman house, then quiz me with multiple
+                           choice.
+                        </p>
+                        <p class="l-chat__msg l-chat__msg--bot">
+                           Done: <b>Roman Daily Life</b>, 12 cards. Starting a multiple-choice quiz
+                           now.
+                        </p>
+                        <div class="l-chat__widget">
+                           <div class="l-chat__widget-top">
+                              <span>Roman Daily Life</span>
+                              <span>1 / 12</span>
+                           </div>
+                           <p class="l-chat__q">
+                              Where did a Roman household keep its records and accounts?
+                           </p>
+                           <div class="l-chat__opts">
+                              <span class="l-chat__opt">In the triclinium</span>
+                              <span class="l-chat__opt is-right">In the tablinum</span>
+                              <span class="l-chat__opt">In the lararium</span>
+                           </div>
+                           <div class="l-chat__progress"><span></span></div>
+                        </div>
+                     </div>
+                  </figure>
+               </div>
+            </div>
+         </section>
+
+         <section
+            class="l-section"
+            id="yours"
+         >
+            <div class="l-wrap">
+               <div class="l-section__head">
+                  <h2>Yours, all the way down.</h2>
+                  <p>
+                     Everything lives in one small Cloudflare Worker that you control: the app, your
+                     cards, your images, and the nightly tidy-up.
+                  </p>
+               </div>
+
+               <div class="l-owns">
+                  <div class="l-owns__copy">
+                     <p>
+                        Sign in with a link sent to your email. The first account becomes the owner,
+                        and only you can open your uploads.
+                     </p>
+                     <p>No analytics company in the middle, and no second service to pay for.</p>
+                  </div>
+
+                  <dl class="l-specs">
+                     <dt>Storage</dt>
+                     <dd>
+                        Your decks, cards, and review history live in Cloudflare D1. Images and
+                        audio live in R2.
+                     </dd>
+                     <dt>Sign-in</dt>
+                     <dd>
+                        A sign-in link or six-digit code sent by email. Sessions are kept in
+                        HTTP-only cookies.
+                     </dd>
+                     <dt>Access</dt>
+                     <dd>
+                        Private to you by default. Add an allowlist when you want to invite a few
+                        people.
+                     </dd>
+                     <dt>Imports</dt>
+                     <dd>A browser extension clones a Quizlet set straight into a deck.</dd>
+                  </dl>
+               </div>
+            </div>
+         </section>
+
+         <section
+            class="l-section"
+            id="skins"
+         >
+            <div class="l-wrap">
+               <div class="l-section__head">
+                  <h2>Same app, two moods.</h2>
+               </div>
+
+               <div class="l-skins__grid">
+                  <div class="l-skins__copy">
+                     <p>
+                        The Clean / Arcade switch in the header is the same one in the app under
+                        Settings → Preferences → Pixel UI. Arcade mode gives buttons and panels
+                        square corners, chunky borders, offset shadows, and pixel lettering, while
+                        longer text stays in the regular font.
+                     </p>
+                     <p>
+                        The arcade cabinet stays 8-bit either way, and your choice is remembered
+                        next time.
+                     </p>
+                  </div>
+
+                  <div class="l-samples">
+                     <div class="l-samples__row">
+                        <span class="l-samples__label">Buttons</span>
+                        <button
+                           class="l-btn l-btn--primary"
+                           type="button"
+                        >
+                           Start studying
+                        </button>
+                        <button
+                           class="l-btn l-btn--ghost"
+                           type="button"
+                        >
+                           Browse decks
+                        </button>
+                     </div>
+                     <div class="l-samples__row">
+                        <span class="l-samples__label">Chips</span>
+                        <span class="l-chip">due today</span>
+                        <span class="l-chip">weak cards</span>
+                        <span class="l-chip">new</span>
+                     </div>
+                     <div class="l-samples__row">
+                        <span class="l-samples__label">Keys</span>
+                        <kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd>
+                     </div>
+                     <div>
+                        <div class="l-samples__row">
+                           <span class="l-samples__label">Progress</span>
+                           <span class="l-samples__meta">14 of 20 new</span>
+                        </div>
+                        <div
+                           class="l-progress"
+                           style="--l-progress: 70%"
+                        >
+                           <span></span>
+                        </div>
+                     </div>
+                     <div class="l-switch-row">
+                        <span class="l-samples__label">Skin</span>
+                        <div
+                           class="l-skin"
+                           role="group"
+                           aria-label="Interface style"
+                        >
+                           <button
+                              type="button"
+                              data-skin-value="standard"
+                              aria-pressed="true"
+                           >
+                              Clean
+                           </button>
+                           <button
+                              type="button"
+                              data-skin-value="pixel"
+                              aria-pressed="false"
+                           >
+                              Arcade
+                           </button>
+                        </div>
+                     </div>
+                  </div>
+               </div>
+            </div>
+         </section>
+
+         <section
+            class="l-section"
+            id="inside"
+         >
+            <div class="l-wrap">
+               <div class="l-section__head">
+                  <h2>Inside the app.</h2>
+                  <p>
+                     A quick look at what is due, a study session, and the cards that need more
+                     practice. Click a laptop to see the screenshot full size.
+                  </p>
+               </div>
+
+               <div
+                  class="l-gallery"
+                  data-gallery
+               >
+                  <button
+                     class="l-laptop"
+                     type="button"
+                     data-shot
+                     data-caption="Home. What’s due today, your streak, and the next session in one place."
+                     aria-label="Open the home screenshot full size"
+                  >
+                     <span class="l-laptop__device">
+                        <span class="l-laptop__screen">
+                           <img
+                              class="l-shot-clean"
+                              src="%%BASE%%/assets/media/screenshots/dashboard.png"
+                              alt="Takhtabush home screen in the clean theme"
+                              loading="lazy"
+                           />
+                           <img
+                              class="l-shot-pixel"
+                              src="%%BASE%%/assets/media/screenshots/dashboard-pixel.png"
+                              alt="Takhtabush home screen in the arcade pixel theme"
+                              loading="lazy"
+                           />
+                        </span>
+                        <span
+                           class="l-laptop__base"
+                           aria-hidden="true"
+                        ></span>
+                     </span>
+                     <span class="l-laptop__caption">
+                        <b>Home</b>
+                        What’s due today, your streak, and the next session in one place.
+                     </span>
+                  </button>
+
+                  <button
+                     class="l-laptop"
+                     type="button"
+                     data-shot
+                     data-caption="Study. Reveal, answer, rate yourself. The card waits until you do."
+                     aria-label="Open the study screenshot full size"
+                  >
+                     <span class="l-laptop__device">
+                        <span class="l-laptop__screen">
+                           <img
+                              class="l-shot-clean"
+                              src="%%BASE%%/assets/media/screenshots/study.png"
+                              alt="A flashcard study session in the clean theme"
+                              loading="lazy"
+                           />
+                           <img
+                              class="l-shot-pixel"
+                              src="%%BASE%%/assets/media/screenshots/study-pixel.png"
+                              alt="A flashcard study session in the arcade pixel theme"
+                              loading="lazy"
+                           />
+                        </span>
+                        <span
+                           class="l-laptop__base"
+                           aria-hidden="true"
+                        ></span>
+                     </span>
+                     <span class="l-laptop__caption">
+                        <b>Study</b>
+                        Reveal, answer, rate yourself. The card waits until you do.
+                     </span>
+                  </button>
+
+                  <button
+                     class="l-laptop"
+                     type="button"
+                     data-shot
+                     data-caption="Progress. How accurate you are, what is coming up, and the cards tripping you up the most."
+                     aria-label="Open the progress screenshot full size"
+                  >
+                     <span class="l-laptop__device">
+                        <span class="l-laptop__screen">
+                           <img
+                              class="l-shot-clean"
+                              src="%%BASE%%/assets/media/screenshots/stats.png"
+                              alt="Progress statistics in the clean theme"
+                              loading="lazy"
+                           />
+                           <img
+                              class="l-shot-pixel"
+                              src="%%BASE%%/assets/media/screenshots/stats-pixel.png"
+                              alt="Progress statistics in the arcade pixel theme"
+                              loading="lazy"
+                           />
+                        </span>
+                        <span
+                           class="l-laptop__base"
+                           aria-hidden="true"
+                        ></span>
+                     </span>
+                     <span class="l-laptop__caption">
+                        <b>Progress</b>
+                        How accurate you are, what is coming up in the next two weeks, and the cards
+                        tripping you up the most.
+                     </span>
+                  </button>
+               </div>
+            </div>
+         </section>
+
+         <section
+            class="l-section"
+            id="selfhost"
+         >
+            <div class="l-wrap">
+               <div class="l-section__head">
+                  <h2>Clone it, migrate, run it.</h2>
+                  <p>
+                     Run it on your own machine with Node 22 and pnpm. When you are ready to put it
+                     online, add a Cloudflare account and one command.
+                  </p>
+               </div>
+
+               <div class="l-install__grid">
+                  <div class="l-install">
+                     <div class="l-install__bar">
+                        <span></span><span></span><span></span>
+                        <button
+                           type="button"
+                           data-copy-install
+                           aria-label="Copy quick start"
+                        >
+                           copy
+                        </button>
+                     </div>
+                     <pre><code><span class="l-comment"># one project, one Worker, with local D1 and R2</span>
+<span data-install-code>git clone https://github.com/calycode/takhtabush.git
+cd takhtabush
+
+pnpm install
+pnpm db:migrate:local
+pnpm dev</span></code></pre>
+                  </div>
+
+                  <ol class="l-steps">
+                     <li>
+                        <b>Clone and install</b>
+                        Download the code and install the packages. The app, server, and shared code
+                        all live in one project.
+                     </li>
+                     <li>
+                        <b>Create the local database</b>
+                        Set up a local database you can throw away. Feel free to experiment; you can
+                        reset it any time.
+                     </li>
+                     <li>
+                        <b>Start the app</b>
+                        The app opens on localhost:5173 and the server answers on :8787. The dev
+                        mailer prints your sign-in link and code.
+                     </li>
+                  </ol>
+               </div>
+            </div>
+         </section>
+
+         <section class="l-section">
+            <div class="l-wrap">
+               <div class="l-paths">
+                  <a
+                     class="l-path"
+                     href="%%BASE%%/docs/user/"
+                  >
+                     <span class="l-path__eyebrow">For learners</span>
+                     <h2 class="l-paths__title">Study your decks</h2>
+                     <p>
+                        Make or import decks, pick how you want to be tested, and let the app tell
+                        you what to review today. No setup needed.
+                     </p>
+                     <span class="l-path__cta">Open the user guide →</span>
+                  </a>
+                  <a
+                     class="l-path"
+                     href="%%BASE%%/docs/developer/"
+                  >
+                     <span class="l-path__eyebrow">For builders</span>
+                     <h2 class="l-paths__title">Build and self-host</h2>
+                     <p>
+                        How it fits together, the scheduler, hosting and database setup, AI
+                        assistant tools, security, and the full API reference.
+                     </p>
+                     <span class="l-path__cta">Open the developer guide →</span>
+                  </a>
+               </div>
             </div>
          </section>
       </main>
 
-      <footer class="d-footer d-footer--landing">
-         <span
-            >MIT licensed · built by
-            <a
-               href="https://github.com/calycode"
-               target="_blank"
-               rel="noopener noreferrer"
-               >calycode</a
-            >.</span
-         >
-         <span
-            >Generated %%GENERATED_AT%% · <a href="%%BASE%%/docs/">docs</a> ·
-            <a
-               href="https://github.com/calycode/takhtabush"
-               target="_blank"
-               rel="noopener noreferrer"
-               >GitHub</a
-            ></span
-         >
+      <footer class="l-footer">
+         <div class="l-wrap l-footer__inner">
+            <span
+               >MIT licensed · built by
+               <a
+                  href="https://github.com/calycode"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >calycode</a
+               >. Arcade primitives adapted from
+               <a
+                  href="https://www.8bitcn.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >8bitcn/ui</a
+               >.</span
+            >
+            <span
+               >v%%VERSION%% · generated %%GENERATED_AT%% · <a href="%%BASE%%/docs/">docs</a> ·
+               <a href="%%BASE%%/llms.txt">llms.txt</a> ·
+               <a
+                  href="https://github.com/calycode/takhtabush"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  >GitHub</a
+               ></span
+            >
+         </div>
       </footer>
+
+      <dialog
+         class="l-lightbox"
+         data-lightbox
+         aria-label="Screenshot preview"
+      >
+         <div class="l-lightbox__frame">
+            <img
+               class="l-lightbox__img"
+               data-lightbox-img
+               alt=""
+            />
+            <div class="l-lightbox__bar">
+               <p
+                  class="l-lightbox__caption"
+                  data-lightbox-caption
+               ></p>
+               <div class="l-lightbox__nav">
+                  <button
+                     class="l-lb-btn"
+                     type="button"
+                     data-lightbox-prev
+                     aria-label="Previous screenshot"
+                  >
+                     ←
+                  </button>
+                  <span
+                     class="l-lightbox__count"
+                     data-lightbox-count
+                     >1 / 3</span
+                  >
+                  <button
+                     class="l-lb-btn"
+                     type="button"
+                     data-lightbox-next
+                     aria-label="Next screenshot"
+                  >
+                     →
+                  </button>
+                  <button
+                     class="l-lb-btn l-lb-btn--close"
+                     type="button"
+                     data-lightbox-close
+                  >
+                     Close <kbd>Esc</kbd>
+                  </button>
+               </div>
+            </div>
+         </div>
+      </dialog>
 
       <script
          src="%%BASE%%/assets/docs.js"

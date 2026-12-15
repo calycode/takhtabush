@@ -1,4 +1,6 @@
 import MiniSearch from 'minisearch';
+import { initLanding } from './landing';
+import { initSkin, initTheme } from './prefs';
 
 interface DocRecord {
    path: string;
@@ -13,40 +15,7 @@ interface DocRecord {
 const DB_NAME = 'takhtabush-docs';
 const STORE = 'pages';
 const META = 'meta';
-const THEME_KEY = 'takhtabush-docs-theme';
 const INDEX_FALLBACK = '../assets/search-index.json';
-
-function applyTheme(theme: string): void {
-   document.documentElement.dataset.theme = theme;
-   document.querySelectorAll<HTMLElement>('.ck-article').forEach((el) => {
-      el.classList.toggle('light', theme === 'light');
-   });
-   document.querySelectorAll<HTMLElement>('[data-theme-icon]').forEach((el) => {
-      el.textContent = theme === 'light' ? '☀' : '☾';
-   });
-}
-
-function initTheme(): void {
-   let stored: string | null = null;
-   try {
-      stored = localStorage.getItem(THEME_KEY);
-   } catch {
-      stored = null;
-   }
-   applyTheme(stored === 'light' ? 'light' : 'dark');
-
-   document.querySelectorAll<HTMLElement>('[data-theme-toggle]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-         const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
-         applyTheme(next);
-         try {
-            localStorage.setItem(THEME_KEY, next);
-         } catch {
-            /* storage unavailable — theme stays for the session only */
-         }
-      });
-   });
-}
 
 function initSidebar(): void {
    const body = document.body;
@@ -283,23 +252,9 @@ async function initSearch(): Promise<void> {
    });
 }
 
-function initLanding(): void {
-   const button = document.querySelector<HTMLElement>('[data-copy-install]');
-   const code = document.querySelector<HTMLElement>('.d-install code');
-   if (!button || !code) return;
-   button.addEventListener('click', async () => {
-      try {
-         await navigator.clipboard.writeText(code.textContent ?? '');
-         button.textContent = 'copied';
-         window.setTimeout(() => (button.textContent = 'copy'), 1500);
-      } catch {
-         /* clipboard denied — leave the label unchanged */
-      }
-   });
-}
-
 function boot(): void {
    initTheme();
+   initSkin();
    initSidebar();
    initLanding();
    void initSearch();

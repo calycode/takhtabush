@@ -44,3 +44,24 @@ pnpm --filter @caly/webapp theme:apply -- --preset <PRESET_CODE>
 
 Keep `style`, `baseColor`, `iconLibrary`, and Tailwind settings identical
 between `packages/webapp/components.json` and `packages/ui/components.json`.
+
+## Docs and landing skins
+
+The landing page and the docs share one foundation, `site.css`: the palette
+tokens, header, skin and theme switches, buttons, footer, focus ring, and pixel
+shell all come from there, so the two surfaces cannot drift apart. Both HTML
+templates link `site.css` first and then their own sheet (`landing.css` or
+`docs.css`).
+
+- `landing.css` adds only the landing sections. The pixel geometry mirrors
+  `pixel.css` and the 8bitcn-derived primitives in
+  `packages/ui/src/arcade/bit-ui.tsx`; keep it in step when either changes.
+- `docs.css` adds the sidebar, search, prose, tables, pager, and mobile drawer
+  using the same tokens and pixel rules, so docs match the landing in both
+  skins and both themes.
+- `scripts/docs/prefs.ts` owns the theme and skin preference. It writes the same
+  `takhtabush:ui-style` key as the web app so both surfaces agree on what
+  "pixel" means.
+- The landing's intervals are not decorative. `scripts/docs/landing.ts` imports
+  `scheduleReview` from `packages/shared/src/domain/scheduler-math.ts`, so the
+  demo shows the intervals the app would store.

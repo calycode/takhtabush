@@ -1,26 +1,24 @@
 # Takhtabush documentation
 
-Takhtabush is a self-hosted flashcard app that ships as **one Cloudflare
-Worker**. It gives you decks, cards, six study modes, a versioned scheduler, an
-authenticated media proxy, and an MCP endpoint for coding agents.
+Takhtabush is a self-hosted flashcard app that ships as **one Cloudflare Worker**: decks and cards, six study modes, a deterministic scheduler, an authenticated media proxy, and an MCP endpoint for AI assistants.
 
 ![Takhtabush dashboard](_media/screenshots/dashboard.png)
 
-## Two ways in
+## Start here
 
-| I want to…                                                                           | Start here                             |
-| ------------------------------------------------------------------------------------ | -------------------------------------- |
-| **Study.** Sign in, build or import decks, and use the study modes.                  | [User guide](user/README.md)           |
-| **Build.** Self-host it, understand the architecture, connect agents, or contribute. | [Developer guide](developer/README.md) |
+| I want to…                            | Go to                                                                                   |
+| ------------------------------------- | --------------------------------------------------------------------------------------- |
+| Study my decks                        | [User guide](user/README.md)                                                            |
+| Let ChatGPT, Claude, or Codex quiz me | [Study with an AI assistant](user/ai-assistant.md)                                      |
+| Clone a Quizlet set                   | [Chrome extension](user/import-export.md#clone-a-quizlet-set-with-the-chrome-extension) |
+| Self-host or contribute               | [Developer guide](developer/README.md)                                                  |
+| Query the docs from a script          | [llms.txt](../llms.txt)                                                                 |
 
-## The short version
+## What is inside
 
-- **For learners:** decks and cards, six study modes, progress and weak cards,
-  import/export, and an optional AI assistant connection.
-- **For builders:** one Worker, D1 + R2, a deterministic scheduler, scoped MCP
-  tools, a self-hosting checklist, and a generated HTTP/MCP reference.
-- **For everyone:** single tenant by default, magic-link sign-in, Markdown
-  definitions, light/dark themes, MIT license.
+- **Study:** create or import decks, pick from six study modes, follow due dates and weak cards, and read your progress.
+- **Practice with an AI assistant:** connect any MCP client, ask it to build a deck on any topic, and let it quiz you in the chat.
+- **Own it:** one Worker, D1 and R2, magic-link sign-in, single tenancy by default, and an MIT license.
 
 ## Screenshots
 
@@ -33,7 +31,7 @@ authenticated media proxy, and an MCP endpoint for coding agents.
 ## Project links
 
 - [Source and issues](https://github.com/calycode/takhtabush)
-- [Design specification](../SPEC.md)
 - [Contributing](../CONTRIBUTING.md)
 - [Security policy](../SECURITY.md)
 - [License](../LICENSE)
+- [llms.txt](../llms.txt) and [llms-full.txt](../llms-full.txt) for LLM-friendly copies

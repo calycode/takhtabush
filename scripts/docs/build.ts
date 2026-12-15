@@ -113,7 +113,12 @@ function rewriteUrl(value: string, kind: 'href' | 'src', currentPath: string): s
    if (!pathPart) return `#${hash}`;
    if (pathPart.startsWith('/')) return `${BASE}${pathPart}${hash ? `#${hash}` : ''}`;
 
-   const currentDir = currentPath === '' ? '' : path.posix.dirname(currentPath);
+   const currentDir =
+      currentPath === ''
+         ? ''
+         : currentPath.endsWith('/')
+           ? currentPath.slice(0, -1)
+           : path.posix.dirname(currentPath);
    let resolved = path.posix.normalize(path.posix.join(currentDir, pathPart));
 
    if (resolved.startsWith('..')) {
@@ -145,7 +150,11 @@ function rewriteLinks(html: string, currentPath: string): string {
 
 function renderArticle(markdown: string, currentPath: string): string {
    const html = marked.parse(markdown, { gfm: true, breaks: false }) as string;
-   return rewriteLinks(addHeadingIds(html), currentPath);
+   // Wrap tables so they can carry the same framed card as the landing's tables.
+   const framed = html
+      .replace(/<table>/g, '<div class="d-table"><table>')
+      .replace(/<\/table>/g, '</table></div>');
+   return rewriteLinks(addHeadingIds(framed), currentPath);
 }
 
 function headingsOf(html: string): string[] {
@@ -184,8 +193,8 @@ function renderSidebar(manifest: Manifest, currentPath: string): string {
       parts.push(
          `<ul class="d-nav">${sorted
             .map((entry) => {
-               const active = entry.path === currentPath ? ' class="is-active"' : '';
-               return `<li class="d-nav__item"><div class="d-nav__row"><span class="d-nav__spacer" aria-hidden="true"></span><a class="d-nav__link"${active} href="${docsUrl(
+               const active = entry.path === currentPath ? ' is-active' : '';
+               return `<li class="d-nav__item"><div class="d-nav__row"><span class="d-nav__spacer" aria-hidden="true"></span><a class="d-nav__link${active}" href="${docsUrl(
                   entry.path,
                )}">${escapeHtml(entry.title)}</a></div></li>`;
             })
@@ -226,11 +235,112 @@ function renderPager(
       entry
          ? `<a class="d-pager__link d-pager__link--${direction}" href="${docsUrl(
               entry.path,
-           )}"><span class="d-pager__dir">${
+           )}"><span class="d-pager__arrow" aria-hidden="true">${
+              direction === 'prev' ? '←' : '→'
+           }</span><span class="d-pager__text"><span class="d-pager__dir">${
               direction === 'prev' ? 'Previous' : 'Next'
-           }</span><span class="d-pager__title">${escapeHtml(entry.title)}</span></a>`
+           }</span><span class="d-pager__title">${escapeHtml(entry.title)}</span></span></a>`
          : '';
    return { prev: link(previous, 'prev'), next: link(next, 'next') };
+}
+
+/** First prose paragraph of a markdown page, flattened for the llms.txt index. */
+function summaryOf(markdown: string): string {
+   for (const block of markdown.split(/\r?\n\r?\n/)) {
+      const text = block.trim();
+      if (!text || /^(#|>|!|\||```|- |\d+\. |<!--)/.test(text)) continue;
+      const clean = text
+         .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+         .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+         .replace(/\*\*([^*]+)\*\*/g, '$1')
+         .replace(/\*([^*]+)\*/g, '$1')
+         .replace(/`/g, '')
+         .replace(/\s+/g, ' ')
+         .trim();
+      if (clean) return clean.length > 220 ? `${clean.slice(0, 217).trimEnd()}...` : clean;
+   }
+   return '';
+}
+
+function rawAbsoluteUrl(entryPath: string): string {
+   return entryPath === ''
+      ? `${SITE_URL}/docs/index.md`
+      : entryPath.endsWith('/')
+        ? `${SITE_URL}/docs/${entryPath}README.md`
+        : `${SITE_URL}/docs/${entryPath}.md`;
+}
+
+function renderLlmsFiles(
+   manifest: Manifest,
+   markdownByEntry: Map<string, string>,
+): { index: string; full: string } {
+   const intro =
+      'Takhtabush is a self-hosted flashcard app that ships as one Cloudflare Worker: decks and cards, six study modes, a deterministic versioned scheduler, an arcade for weak cards, and an MCP endpoint that lets AI assistants build decks and run study sessions.';
+   const lines: string[] = [
+      '# Takhtabush',
+      '',
+      `> ${intro}`,
+      '',
+      `Full documentation as one file: ${SITE_URL}/llms-full.txt`,
+      'Every page below links to its raw Markdown mirror, so you can read the source instead of scraping HTML. The same index is served at /llms.txt and /docs/llms.txt.',
+      '',
+   ];
+
+   const sections = new Map<string, ManifestEntry[]>();
+   for (const entry of manifest.entries) {
+      if (!sections.has(entry.section)) sections.set(entry.section, []);
+      sections.get(entry.section)!.push(entry);
+   }
+   for (const [section, entries] of sections) {
+      lines.push(`## ${section}`, '');
+      for (const entry of [...entries].sort((a, b) => a.order - b.order)) {
+         const summary = summaryOf(markdownByEntry.get(entry.path) ?? '');
+         lines.push(
+            `- [${entry.title}](${rawAbsoluteUrl(entry.path)})${summary ? `: ${summary}` : ''}`,
+         );
+      }
+      lines.push('');
+   }
+
+   lines.push(
+      '## Project',
+      '',
+      '- [Source and issues](https://github.com/calycode/takhtabush): the MIT-licensed repository.',
+      '- [Contributing](https://github.com/calycode/takhtabush/blob/main/CONTRIBUTING.md): setup, checks, and pull request expectations.',
+      '- [Security policy](https://github.com/calycode/takhtabush/blob/main/SECURITY.md): how to report a vulnerability privately.',
+      '- [License](https://github.com/calycode/takhtabush/blob/main/LICENSE): MIT.',
+      '',
+      '## MCP endpoint',
+      '',
+      '- Endpoint: `/mcp` (Streamable HTTP). Authenticate with an API key, a session cookie, or OAuth.',
+      '- ChatGPT: add a custom connector with the `/mcp` URL and choose OAuth.',
+      '- Claude, Codex, and scripts: send `Authorization: Bearer <key>` or `x-api-key: <key>`.',
+      '',
+   );
+
+   const fullParts: string[] = [
+      '# Takhtabush full documentation',
+      '',
+      `> ${intro}`,
+      '',
+      `This file concatenates every documentation page as Markdown. Source: ${SITE_URL}/docs/`,
+      '',
+   ];
+   for (const entry of manifest.entries) {
+      fullParts.push(
+         '---',
+         '',
+         `# ${entry.title}`,
+         '',
+         `Source: ${canonicalUrl(entry.path)}`,
+         `Markdown: ${rawAbsoluteUrl(entry.path)}`,
+         '',
+         (markdownByEntry.get(entry.path) ?? '').trim(),
+         '',
+      );
+   }
+
+   return { index: lines.join('\n'), full: fullParts.join('\n') };
 }
 
 function fill(template: string, values: Record<string, string>): string {
@@ -257,7 +367,9 @@ async function main(): Promise<void> {
    };
 
    cpSync(path.join(DOCS, '_media'), path.join(OUT, 'assets', 'media'), { recursive: true });
-   cpSync(path.join(TEMPLATE, 'docs.css'), path.join(OUT, 'assets', 'docs.css'));
+   for (const sheet of ['site.css', 'docs.css', 'landing.css']) {
+      cpSync(path.join(TEMPLATE, sheet), path.join(OUT, 'assets', sheet));
+   }
    for (const file of ['SPEC.md', 'CONTRIBUTING.md', 'SECURITY.md', 'LICENSE']) {
       if (existsSync(path.join(ROOT, file))) cpSync(path.join(ROOT, file), path.join(OUT, file));
    }
@@ -274,10 +386,12 @@ async function main(): Promise<void> {
    writeFileSync(path.join(OUT, 'assets', 'docs.js'), client.outputFiles[0].text);
 
    const searchRecords: Array<Record<string, unknown>> = [];
+   const markdownByEntry = new Map<string, string>();
    const manifestVersion = String(manifest.hash ?? manifest.generatedAt);
 
    for (const entry of manifest.entries) {
       const markdown = readFileSync(path.join(DOCS, entry.file), 'utf8');
+      markdownByEntry.set(entry.path, markdown);
       const content = renderArticle(markdown, entry.path);
       const pager = renderPager(manifest.entries, entry.path);
       const description = escapeHtml(descriptionOf(content));
@@ -328,6 +442,13 @@ async function main(): Promise<void> {
 
    write('assets/search-index.json', JSON.stringify(searchRecords));
    write('manifest.json', JSON.stringify(manifest, null, 2) + '\n');
+
+   // llms.txt: the same Markdown-first index for the site root and the docs.
+   const llms = renderLlmsFiles(manifest, markdownByEntry);
+   write('llms.txt', llms.index);
+   write('llms-full.txt', llms.full);
+   write('docs/llms.txt', llms.index);
+   write('docs/llms-full.txt', llms.full);
    write(
       'docs.html',
       `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Takhtabush docs</title>` +
@@ -361,15 +482,14 @@ async function main(): Promise<void> {
    );
    write(
       '404.html',
-      `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">` +
+      `<!DOCTYPE html><html lang="en" data-theme="dark" data-ui="standard"><head><meta charset="utf-8">` +
          `<meta name="viewport" content="width=device-width, initial-scale=1">` +
-         `<meta name="color-scheme" content="light dark">` +
-         `<title>Page not found — Takhtabush docs</title>` +
-         `<link rel="stylesheet" href="${BASE}/assets/docs.css"></head>` +
-         `<body><main style="max-width:40rem;margin:12vh auto;padding:0 1.5rem;font-family:system-ui,sans-serif">` +
-         `<h1>Page not found</h1><p>That page does not exist in the Takhtabush docs.</p>` +
-         `<p><a href="${BASE}/docs/">Browse the documentation</a> or ` +
-         `<a href="${BASE}/">go to the landing page</a>.</p>` +
+         `<title>Page not found · Takhtabush docs</title>` +
+         `<link rel="stylesheet" href="${BASE}/assets/site.css">` +
+         `<style>main{max-width:40rem;margin:14vh auto;padding:0 1.5rem}h1{font-size:2rem;letter-spacing:-.02em;line-height:1.15;margin:0 0 .5rem}p{color:var(--l-fg-muted)}.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:1.5rem}</style></head>` +
+         `<body class="l-body"><main><h1>Page not found</h1><p>That page does not exist in the Takhtabush docs.</p>` +
+         `<div class="actions"><a class="l-btn l-btn--primary" href="${BASE}/docs/">Browse the documentation</a>` +
+         `<a class="l-btn l-btn--ghost" href="${BASE}/">Go to the landing page</a></div>` +
          `</main></body></html>`,
    );
 
