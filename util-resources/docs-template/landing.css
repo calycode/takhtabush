@@ -914,19 +914,6 @@
    font-weight: 600;
 }
 
-/* Adapted from unDraw's "Server cluster" illustration (see art/server-cluster.svg). */
-.l-yours-art {
-   margin-top: 24px;
-   color: var(--l-accent-bg);
-}
-
-.l-yours-art svg {
-   display: block;
-   width: min(480px, 100%);
-   height: auto;
-   opacity: 0.86;
-}
-
 .l-ledger {
    padding: 4px 20px 16px;
    border: 1px solid var(--l-border-strong);
